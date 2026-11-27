@@ -9,7 +9,7 @@ Trạng thái (M3, nhánh `feature/m3-eval`): có `metrics.py` (hàm chỉ số,
 Chấm điểm đầu ra của pipeline (ĐC §20). Ngoài dataflow. Báo đủ chỉ số, không che failure; mỗi nguồn dữ liệu một bảng, không trộn.
 
 Cấu hình so sánh (ĐC Hình 26): **B0** COLMAP, **B1** VGGT, **B3** + fusion, **Proposed** + plane gate, **Ablation 1** (bỏ `q_*`),
-**Ablation 2** (ép plane không cổng). B2 (+ UniDepthV2) là mục tiêu mở rộng, không làm ở mốc đầu.
+**Ablation 2** (ép plane không cổng). **B2** (VGGT + prior mét UniDepthV2, thêm 26/11) ở `b2.py`: chạy `scripts/unidepth_depth.py` (env riêng) rồi `scripts/baseline_b2.py`; không nằm trong các biến thể mặc định của stage `eval`.
 
 ## Biến thể
 

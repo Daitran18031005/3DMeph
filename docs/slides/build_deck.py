@@ -1,4 +1,4 @@
-"""Dựng bộ slide báo cáo dự án 3DMeph (34 slide) bằng python-pptx.
+"""Dựng bộ slide báo cáo dự án 3DMeph (46 slide) bằng python-pptx.
 
 Chạy (Python hệ thống có python-pptx; ảnh đã tạo trước bằng crop_pdf_figs.py, crop_paper_figs.py,
 render_results.py, render_equations.py trong cùng thư mục):
@@ -42,7 +42,7 @@ GREEN = RGBColor(0x3E, 0x9B, 0x6B)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 HEAD, BODY = "Cambria", "Calibri"
 SW, SH = 13.333, 7.5
-TOTAL = 34
+TOTAL = 47
 WARN = []
 
 
@@ -90,6 +90,8 @@ EVAL = ROOT / "outputs" / "eval_results"
 SUMMARY = {(r["split"], r["variant"]): r for r in load_csv(EVAL / "summary.csv")}
 PER_SCENE = load_csv(EVAL / "per_scene.csv")
 REPLICA8 = load_csv(EVAL / "replica_test8_gate.csv")
+HSUM = {r["variant"]: r for r in load_csv(EVAL / "heldout_summary.csv")}
+HPS = {(r["scene"], r["variant"]): r for r in load_csv(EVAL / "heldout_per_scene.csv")}
 
 
 def f(v, nd=2):
@@ -266,6 +268,48 @@ def eq(slide, key, x, y, w, h, align="left"):
     return pw, ph
 
 
+DARK_AMBER = RGBColor(0xB9, 0x78, 0x1B)
+
+
+def explain(title, items, source, notes):
+    """Slide giải thích công thức. items: dict(keys=[khoá công thức], meaning=str, symbols=[(ký hiệu, ý nghĩa, giá trị)], steps=[str])."""
+    s = new_slide(f"Giải thích: {title}", "Công thức", source=source, notes=notes)
+    n = len(items)
+    gap = 0.35
+    colw = (SW - 1.0 - gap * (n - 1)) / n
+    size = 13 if n == 1 else 12
+    for ci, it in enumerate(items):
+        x = 0.5 + ci * (colw + gap)
+        y = 1.4
+        for key in it["keys"]:
+            eh = 0.7 if n == 2 else 0.8
+            eq(s, key, x, y, colw, eh, align="center")
+            y += eh + 0.08
+        h = est_h([it["meaning"]], colw - 0.08, size) + 0.05
+        txt(s, x, y, colw, h, it["meaning"], size=size, italic=True, color=INK)
+        y += h + 0.08
+        sym_paras = [[(f"{a}: ", {"bold": True, "color": TEAL}), (b, {}), (f" ({c})" if c else "", {"color": MUTED})] for a, b, c in it["symbols"]]
+        step_paras = [[(f"{i + 1}. ", {"bold": True, "color": DARK_AMBER}), (t, {})] for i, t in enumerate(it["steps"])]
+        if n == 1:
+            # ký hiệu bên trái, ví dụ bên phải
+            lw = 6.0
+            txt(s, x, y, lw, 0.32, "Ký hiệu", size=14, bold=True, color=TEAL, font=HEAD)
+            txt(s, x, y + 0.36, lw, 6.95 - y - 0.36, sym_paras, size=size, space=5)
+            rect(s, x + lw + 0.3, y, colw - lw - 0.3, 6.95 - y, fill=PALE)
+            txt(s, x + lw + 0.45, y + 0.08, colw - lw - 0.6, 0.32, "Ví dụ từng bước", size=14, bold=True, color=DARK_AMBER, font=HEAD)
+            txt(s, x + lw + 0.45, y + 0.45, colw - lw - 0.6, 6.85 - y - 0.45, step_paras, size=size, space=5)
+        else:
+            txt(s, x, y, colw, 0.3, "Ký hiệu", size=13, bold=True, color=TEAL, font=HEAD)
+            y += 0.32
+            h = est_h(sym_paras, colw - 0.08, size, 3) + 0.05
+            txt(s, x, y, colw, h, sym_paras, size=size, space=3)
+            y += h + 0.08
+            rect(s, x, y, colw, 6.95 - y, fill=PALE)
+            txt(s, x + 0.12, y + 0.06, colw - 0.24, 0.3, "Ví dụ từng bước", size=13, bold=True, color=DARK_AMBER, font=HEAD)
+            txt(s, x + 0.12, y + 0.4, colw - 0.24, 6.88 - y - 0.4, step_paras, size=size, space=3)
+    return s
+
+
 def new_slide(title, section=None, source=None, notes="", dark=False):
     _n[0] += 1
     s = prs.slides.add_slide(BLANK)
@@ -375,7 +419,7 @@ s = new_slide(
     notes=(
         "Kính chào thầy cô. Em là Trần Quang Đại, xin báo cáo tiến độ đồ án 3DMeph: dựng lại mô hình 3D có đơn vị mét "
         "của một căn phòng từ video quay bằng điện thoại thường. Báo cáo gồm năm phần: khái niệm và phương pháp, mục tiêu, "
-        "kế hoạch, cách thực hiện, và kết quả hiện tại cùng các bước còn lại. Trạng thái tính đến ngày 20/11/2026."
+        "kế hoạch, cách thực hiện, và kết quả hiện tại cùng các bước còn lại. Trạng thái tính đến ngày 26/11/2026."
     ),
 )
 rect(s, 0, 0, SW - 5.625, SH, fill=INK, line=None, shape=MSO_SHAPE.RECTANGLE)
@@ -396,7 +440,7 @@ txt(
     font=HEAD,
 )
 txt(s, 0.7, 4.5, 6.6, 0.4, "Báo cáo tiến độ dự án · Đồ án 2026", size=18, color=WHITE)
-txt(s, 0.7, 5.0, 6.6, 0.4, "Trạng thái ngày 20/11/2026", size=16, color=RGBColor(0xA9, 0xBC, 0xC4))
+txt(s, 0.7, 5.0, 6.6, 0.4, "Trạng thái ngày 26/11/2026", size=16, color=RGBColor(0xA9, 0xBC, 0xC4))
 txt(
     s,
     0.7,
@@ -475,23 +519,23 @@ items = [
         "A",
         "Khái niệm và phương pháp",
         "bài toán, cơ sở lý thuyết, dữ liệu, kiến trúc, phương pháp đề xuất, lý do chọn",
-        "4–12",
+        "4–16",
     ),
-    ("B", "Mục tiêu cuối cùng", "mặt thực tế và mặt khoa học", "13–14"),
-    ("C", "Kế hoạch đặt ra", "các mốc M0a–M6 và tiến độ", "15"),
+    ("B", "Mục tiêu cuối cùng", "mặt thực tế và mặt khoa học", "17–19"),
+    ("C", "Kế hoạch đặt ra", "các mốc M0a–M6 và tiến độ", "20"),
     (
         "D",
         "Cách thực hiện",
         "chín stage: keyframe, COLMAP, VGGT, căn tỉ lệ, fusion, plane gate, xuất, đánh giá",
-        "16–24",
+        "21–36",
     ),
     (
         "E",
         "Kết quả hiện tại",
         "scene dev, Validation ARKit, Replica (plane gate), phòng tự thu, ứng dụng điện thoại",
-        "25–31",
+        "37–43",
     ),
-    ("F", "Còn lại và kết luận", "các bước hoàn thiện, kết luận hiện tại, tài liệu tham khảo", "32–34"),
+    ("F", "Còn lại và kết luận", "các bước hoàn thiện, kết luận hiện tại, tài liệu tham khảo", "44–46"),
 ]
 for i, (k, t1, t2, pg) in enumerate(items):
     y = 1.5 + i * 0.9
@@ -633,6 +677,46 @@ card(
 )
 eq(s, "xmet", 7.05, 5.75, 5.6, 0.85, align="center")
 
+explain(
+    "s_m (4) và X_met (18)",
+    [
+        dict(
+            keys=["sm"],
+            meaning="Đổi đơn vị tuỳ ý của mô hình COLMAP sang mét nhờ một đoạn có độ dài thật đã biết (mốc scale).",
+            symbols=[
+                ("L_real", "độ dài thật của đoạn mốc, đo trên laser Faro hoặc bằng thước dây", "m, 1,8–2,5 m"),
+                ("L_model", "độ dài cùng đoạn đó trong mô hình: click hai đầu mút trên ảnh rồi tam giác hoá", "đv COLMAP"),
+                ("s_m", "số mét ứng với 1 đơn vị COLMAP, dùng cho cả scene", "m/đv"),
+            ],
+            steps=[
+                "Mốc S06 (cạnh trên tủ trắng) đo trên Faro: L_real = 2,4105 m.",
+                "Click hai đầu mút trên 10 và 11 ảnh, tam giác hoá: L_model = 6,7676 đv.",
+                "s_m = 2,4105 / 6,7676 = 0,3562 m/đv.",
+                "Một đoạn dài 2,0 đv trong mô hình ⇒ 2,0 × 0,3562 = 0,712 m.",
+            ],
+        ),
+        dict(
+            keys=["xmet"],
+            meaning="Một điểm VGGT đi qua hai bước: Sim(3) đưa về hệ COLMAP, rồi nhân s_m để ra mét.",
+            symbols=[
+                ("X_VGGT", "điểm 3D trong hệ toạ độ riêng của chunk VGGT", "đv VGGT"),
+                ("s, R, t", "tỉ lệ, ma trận xoay 3 × 3 và vector dịch của chunk, có từ bước căn", ""),
+                ("s_m", "hệ số mét từ công thức (4)", "0,3562 m/đv ở scene dev"),
+                ("X_met", "toạ độ cuối cùng của điểm", "m"),
+            ],
+            steps=[
+                "Ví dụ ĐC: mép bàn trong VGGT dài 0,215 đv.",
+                "Nhân tỉ lệ chunk s = 3,20 ⇒ 0,688 đv COLMAP (R và t chỉ xoay, dời, không đổi độ dài).",
+                "Nhân s_m = 2,00 m/đv ⇒ 1,376 m.",
+                "Bàn thật dài 1,40 m ⇒ sai 2,4 cm (số minh hoạ của ĐC).",
+            ],
+        ),
+    ],
+    "ĐC (4), (18), §2, §15.2; scale.json, scale_anchor.json scene 42444738",
+    "Slide này giải thích hai công thức ra mét. s_m lấy độ dài thật chia độ dài trong mô hình; scene dev cho 0,3562 mét trên mỗi đơn vị. "
+    "Sau đó mọi điểm VGGT được co giãn, xoay, dời về hệ COLMAP rồi nhân s_m. Ví dụ của đề cương: 0,215 nhân 3,20 nhân 2,00 bằng 1,376 mét.",
+)
+
 s = new_slide(
     "Cơ sở lý thuyết 1: COLMAP (SfM + MVS)",
     "A · Khái niệm",
@@ -641,7 +725,7 @@ s = new_slide(
         "COLMAP gồm hai phần. Structure from Motion tìm điểm đặc trưng, ghép cặp, kiểm tra hình học bằng RANSAC, rồi dựng dần camera và điểm 3D thưa, "
         "có bundle adjustment. Multi-View Stereo tính depth cho từng ảnh bằng PatchMatch rồi gộp thành điểm dày. "
         "Hình bên phải là hình đề cương vẽ lại đúng theo hai bài báo, kèm nơi sinh ra từng tín hiệu độ tin cậy: sai số chiếu lại e_reproj từ SfM, thưa; "
-        "và sai lệch depth photometric so với geometric từ MVS, dày. Hai tín hiệu này sẽ vào bước fusion."
+        "và σ_depth theo công thức (12): chênh lệch giữa depth photometric và depth geometric của cùng pixel trong MVS, dày. Hai tín hiệu này sẽ vào bước fusion."
     ),
 )
 px, py, pw, ph = pic(
@@ -685,7 +769,8 @@ txt(
     bullet=True,
     space=5,
 )
-eq(s, "ereproj", 0.55, 6.35, 3.5, 0.5)
+eq(s, "ereproj", 0.55, 6.35, 2.7, 0.5)
+eq(s, "sigmadepth", 3.35, 6.35, 3.05, 0.5)
 pic(
     s,
     "pdf_fig_15.png",
@@ -695,6 +780,47 @@ pic(
     5.4,
     "Luồng COLMAP theo hai bài báo và nơi sinh tín hiệu [ĐC Hình 15]",
     alt="Luồng COLMAP SfM và MVS với tín hiệu e_reproj và sigma_depth",
+)
+
+explain(
+    "e_reproj và σ_depth (12)",
+    [
+        dict(
+            keys=["ereproj"],
+            meaning="Chiếu điểm 3D đã dựng ngược vào ảnh, đo xem nó lệch bao nhiêu pixel so với chỗ điểm đó thật sự được thấy. Lệch nhỏ nghĩa là điểm và camera khớp nhau.",
+            symbols=[
+                ("X", "điểm 3D sau SfM", "đv COLMAP"),
+                ("R, t", "hướng và vị trí camera của ảnh", ""),
+                ("π(·)", "phép chiếu: chia cho độ sâu rồi nhân tiêu cự, cộng tâm ảnh", ""),
+                ("x", "vị trí pixel nơi điểm được phát hiện trên ảnh", "px"),
+            ],
+            steps=[
+                "Tiêu cự 500 px, tâm ảnh (240; 320). Điểm trong hệ camera: (−0,20; −0,13; 2,00).",
+                "π: u = 500 × (−0,20/2,00) + 240 = 190,0; v = 500 × (−0,13/2,00) + 320 = 287,5.",
+                "Trên ảnh điểm được thấy ở (190,4; 287,8).",
+                "e = √(0,4² + 0,3²) = 0,5 px. Scene dev: trung bình 0,84 px.",
+            ],
+        ),
+        dict(
+            keys=["sigmadepth"],
+            meaning="MVS ước lượng độ sâu từng pixel hai lần: photometric chỉ so màu giữa các ảnh, geometric kiểm chéo hình học giữa các ảnh. Hai lần càng khớp, độ sâu càng đáng tin.",
+            symbols=[
+                ("(u, v)", "một pixel trong depth map của ảnh", ""),
+                ("D_photo", "độ sâu sau bước photometric", "đv COLMAP"),
+                ("D_geo", "độ sâu sau bước geometric (kiểm nhất quán)", "đv COLMAP"),
+                ("σ_depth", "chênh lệch; nhân s_m thành mét trước khi vào (19). ĐC viết |d*_ref − d_fwd-bwd|", "m"),
+            ],
+            steps=[
+                "Pixel trên mép bàn: D_photo = 5,62 đv, D_geo = 5,65 đv.",
+                "σ_depth = |5,62 − 5,65| = 0,03 đv.",
+                "Đổi sang mét: 0,03 × 0,3562 = 0,0107 m ≈ 1,1 cm.",
+                "Vào fusion: e^(−0,0107/0,20) = 0,95, rất tin. Scene dev: trung vị ≈ 1,4 cm.",
+            ],
+        ),
+    ],
+    "ĐC (10)–(12), §14; pipeline/colmap/signals.py, README.md; sfm_result.json, mvs_result.json scene 42444738",
+    "Hai tín hiệu tin cậy từ COLMAP. e_reproj: chiếu điểm 3D xuống ảnh, so với chỗ nó được thấy; ví dụ lệch 0,4 và 0,3 pixel thì e bằng 0,5 pixel. "
+    "σ_depth: COLMAP tính độ sâu hai lần, so hai lần đó; ví dụ lệch 0,03 đơn vị tức khoảng 1,1 cm, đổi ra điểm tin cậy 0,95.",
 )
 
 s = new_slide(
@@ -748,6 +874,29 @@ pic(
     5.4,
     "VGGT theo bài báo, đề cương vẽ lại [ĐC Hình 14]",
     alt="Sơ đồ VGGT và các đầu ra camera, depth, point map, track",
+)
+
+explain(
+    "độ tin cậy VGGT c_model",
+    [
+        dict(
+            keys=["cmodel"],
+            meaning="VGGT trả kèm mỗi pixel một độ tin cậy conf từ 1 trở lên, càng lớn càng chắc. Công thức đổi conf về thang 0 → 1 để nhân được với năm tín hiệu còn lại trong (19).",
+            symbols=[
+                ("conf", "độ tin cậy VGGT tự ước lượng cho pixel (aleatoric uncertainty)", "≥ 1, không có trần"),
+                ("1/conf", "nghịch đảo: conf lớn thì gần 0", "0 → 1"),
+                ("c_model", "độ tin cậy đã chuẩn hoá, lớn là tốt", "0 → 1"),
+            ],
+            steps=[
+                "Pixel trên mặt bàn có vân rõ: conf = 5 ⇒ 1 − 1/5 = 0,80.",
+                "Pixel trên tường trơn: conf = 1,25 ⇒ 1 − 0,80 = 0,20.",
+                "Bảng nhanh: conf 1 → 0; 2 → 0,50; 10 → 0,90; 50 → 0,98 (tiến dần tới 1, không vượt 1).",
+                "Phòng tự thu smi_a_4153: c_model trung vị 0,154, vì tường trơn chiếm nhiều.",
+            ],
+        )
+    ],
+    "ĐC §13, (19); pipeline/vggt/outputs.py; WORKING_LOG.md 17/11 (smi_a_4153)",
+    "c_model đổi độ tin cậy conf của VGGT, vốn từ 1 trở lên, về khoảng 0 đến 1. conf bằng 5 cho 0,8; conf bằng 1,25 cho 0,2. Vùng tường trơn thường có conf thấp.",
 )
 
 s = new_slide(
@@ -804,6 +953,33 @@ txt(
     italic=True,
 )
 
+explain(
+    "Sim(3) và Umeyama (13)–(17)",
+    [
+        dict(
+            keys=["umeyama1", "umeyama2"],
+            meaning="Tìm tỉ lệ s, xoay R, dịch t sao cho tập điểm x (VGGT) sau khi co giãn, xoay, dời khớp nhất với tập điểm y (COLMAP) theo bình phương tối thiểu. Umeyama cho nghiệm đóng, không cần lặp.",
+            symbols=[
+                ("x_i, y_i", "cặp điểm tương ứng của VGGT và COLMAP (hệ thống dùng cặp điểm cùng pixel)", "n cặp"),
+                ("μ_x, μ_y", "trọng tâm của hai tập điểm", "đv"),
+                ("σ_x²", "phương sai của x quanh μ_x: độ trải rộng của tập VGGT", "đv²"),
+                ("Σ_xy", "hiệp phương sai 3 × 3 giữa y và x, tách SVD: Σ_xy = U D Vᵀ", ""),
+                ("S", "diag(1, 1, 1); đổi thành diag(1, 1, −1) nếu det(U)·det(V) < 0 để R là phép xoay, không lật gương", ""),
+            ],
+            steps=[
+                "Trừ trọng tâm: x′ = x − μ_x, y′ = y − μ_y, bỏ phần dịch chuyển.",
+                "Tính Σ_xy = (1/n) Σ y′x′ᵀ, tách SVD ⇒ R = U S Vᵀ là hướng xoay khớp nhất.",
+                "s = tr(D S) / σ_x²: tỉ số độ trải rộng hai tập. Rồi t = μ_y − s R μ_x.",
+                "Ví dụ ĐC: 4 camera quanh bàn; hai camera cách nhau 2,00 đv VGGT và 6,40 đv COLMAP ⇒ s = 3,20; R = 90°; t = (1,0; 2,0).",
+                "Hệ thống: R lấy từ hướng camera; Umeyama giải s, t trên cặp điểm VGGT ↔ MVS (dev: s 4,4–10,1).",
+            ],
+        )
+    ],
+    "Umeyama, IEEE TPAMI 13(4), 1991; ĐC (13)–(17), Hình 17; đính chính §15.1; chunk_XX_sim3.json scene 42444738",
+    "Umeyama giải bài toán khớp hai tập điểm bằng phép đồng dạng. Trừ trọng tâm, tách SVD ma trận hiệp phương sai để có R, tỉ lệ s là tỉ số độ trải rộng, rồi t. "
+    "Ma trận S chỉ để chặn trường hợp nghiệm là phép lật gương. Ví dụ đề cương cho s bằng 3,20 và R bằng 90 độ.",
+)
+
 s = new_slide(
     "Dữ liệu sử dụng",
     "A · Khái niệm",
@@ -811,7 +987,8 @@ s = new_slide(
     notes=(
         "Dự án dùng ba nguồn dữ liệu với ba bộ số riêng, không trộn kết quả. Một: ARKitScenes, tập con có laser Faro làm ground truth, bốn mươi scene "
         "chia hai mươi chín train, sáu validation và năm held-out theo venue với seed 42. Một scene validation bị loại vì SfM vỡ; một scene held-out bị loại vì căn Faro lệch nặng, "
-        "quyết định trước khi chạy pipeline. Held-out chỉ chạy đúng một lần và không dùng để chỉnh tham số; hiện chưa chạy. "
+        "quyết định trước khi chạy pipeline. Sau đó thêm một scene bị loại trước khi đánh giá vì không đặt được mốc tỉ lệ, và bổ sung một video cùng nhà. "
+        "Held-out chỉ chạy đúng một lần, không dùng để chỉnh tham số; đã chạy bốn scene ngày 26/11. "
         "Hai: Replica, em tự render ảnh bằng Open3D và tải nhãn mặt phẳng preseg; đã dùng mười scene: hai để chọn tham số plane gate, tám để test một lần. "
         "Ba: video tự thu bằng điện thoại, đo thước dây; đã có mười video, ba phòng đã chấm xong."
     ),
@@ -822,8 +999,8 @@ table(
     1.45,
     [1.75, 1.75, 3.2],
     [
-        ["Nguồn", "Vai trò", "Hiện có (20/11)"],
-        ["ARKitScenes", "train / val / held-out", "29 / 6 / 5 scene + laser Faro; dùng 5 val, 4 held-out"],
+        ["Nguồn", "Vai trò", "Hiện có (26/11)"],
+        ["ARKitScenes", "train / val / held-out", "29 / 6 / 5 theo venue (+1 held-out bổ sung); dùng 5 val, 4 held-out"],
         ["Replica", "plane gate, chạy một lần", "nhãn preseg 16/18; 2 dev + 8 test đã chạy"],
         ["Tự thu", "cross-domain, thước dây", "10 video; 3 phòng đã chấm (19 đoạn)"],
     ],
@@ -871,12 +1048,12 @@ pic(
     1.45,
     4.53,
     3.1,
-    "Chia và dùng dữ liệu đến 20/11 [đính chính §10–§12]",
+    "Chia và dùng dữ liệu đến 26/11 [đính chính §10–§12]",
     alt="Sơ đồ chia train, validation, held-out theo venue",
 )
 stat(s, 8.3, 5.0, 1.4, "29", "train", h=1.2, big_size=26)
 stat(s, 9.88, 5.0, 1.4, "6", "validation", h=1.2, big_size=26)
-stat(s, 11.46, 5.0, 1.37, "5", "held-out", h=1.2, big_size=26, color=AMBER)
+stat(s, 11.46, 5.0, 1.37, "4", "held-out đã chạy", h=1.2, big_size=26, color=AMBER)
 
 s = new_slide(
     "Kiến trúc mô hình tổng thể",
@@ -1189,15 +1366,38 @@ txt(
     space=5,
 )
 
+explain(
+    "mức cải thiện Δ% (31)",
+    [
+        dict(
+            keys=["delta"],
+            meaning="Phần trăm sai số giảm được khi thêm một module so với cấu hình trước đó. Dương là sai số giảm (tốt hơn), âm là tệ hơn.",
+            symbols=[
+                ("m_before", "chỉ số sai số của cấu hình trước khi thêm, ví dụ B3 = fusion không gate", "cm"),
+                ("m_after", "chỉ số sau khi thêm, ví dụ đề xuất = B3 + plane gate", "cm"),
+                ("Δ%", "phần trăm cải thiện; mục tiêu ĐC §21 cho sai số mặt phẳng: +15–20%", "%"),
+            ],
+            steps=[
+                "Replica office_0, sai số điểm đến mặt phẳng (P2Plane) của B3: 2,192 cm.",
+                "Thêm plane gate với bộ dò mặt phẳng cải tiến: 2,110 cm.",
+                "Δ% = (2,192 − 2,110) / 2,192 × 100% = +3,7%.",
+                "Trung bình 8 scene test: +2,7%, chưa đạt +15%. Biểu đồ Replica (slide 42) vẽ ngược dấu, ghi −2,7%.",
+            ],
+        )
+    ],
+    "ĐC (31), §21; outputs/eval_results/replica_test8_gate.csv",
+    "Δ phần trăm so sánh sai số trước và sau khi thêm một module. Ví dụ office_0: 2,192 xuống 2,110 cm là cải thiện 3,7 phần trăm. Lưu ý biểu đồ Replica vẽ dấu ngược lại.",
+)
+
 s = new_slide(
     "Kế hoạch đặt ra và tiến độ",
     "C · Kế hoạch",
-    source="README.md §7; WORKING_LOG.md bảng mốc và mục Đã làm (20/11/2026); ĐC §25, Hình 30",
+    source="README.md §7; WORKING_LOG.md bảng mốc và mục Đã làm (26/11/2026); ĐC §25, Hình 30",
     notes=(
         "Kế hoạch chia thành các mốc. M0a, M0b: xong. M1 chạy cả chín stage trên một scene: xong có điều kiện. "
         "M2 khoá ngưỡng keyframe trên sáu scene Validation: xong có điều kiện, một scene dưới 90 phần trăm đăng ký. "
         "M3 đánh giá và ablation trên scene dev: xong có điều kiện, năm biến thể. M4 nhiều scene ARKit: có bảng năm scene Validation, "
-        "nhưng held-out chưa chạy. M5: Replica mười scene và ba phòng tự thu đã có số; còn sáu video tự thu mới. "
+        "và bảng bốn scene held-out chạy một lần, trong đó một scene SfM hỏng. M5: Replica mười scene và ba phòng tự thu đã có số; còn sáu video tự thu mới. "
         "M6: backend và app đã build, chưa thử trên điện thoại thật; báo cáo đang viết. Cách chia tuần là ước tính của em."
     ),
 )
@@ -1207,7 +1407,7 @@ ms = [
     ("M1", "Chín stage chạy trên scene 42444738", "Xong có điều kiện", GREEN),
     ("M2", "Khoá ngưỡng keyframe trên 6 Validation", "Xong có điều kiện", GREEN),
     ("M3", "Eval đủ chỉ số, B0/B1/B3/đề xuất/ablation", "Xong có điều kiện", GREEN),
-    ("M4", "Nhiều scene ARKit; held-out chạy một lần", "Val xong, held-out chưa", AMBER),
+    ("M4", "Nhiều scene ARKit; held-out chạy một lần", "Xong có điều kiện", GREEN),
     ("M5", "Replica và video tự thu", "Đang làm (có số)", AMBER),
     ("M6", "FastAPI + Unity, báo cáo", "Đang làm", AMBER),
 ]
@@ -1388,18 +1588,7 @@ pic(
 )
 txt(s, 0.5, 4.45, 3.6, 0.35, "Độ mờ (3) và phơi sáng (20):", size=13, bold=True, color=TEAL)
 eq(s, "qblur", 0.5, 4.85, 7.6, 0.75)
-eq(s, "qexp", 0.5, 5.7, 4.6, 0.75)
-txt(
-    s,
-    5.2,
-    5.68,
-    2.95,
-    0.8,
-    ["N_≤5: số pixel quá tối (≤ 5)", "N_≥250: số pixel cháy (≥ 250)", "N_pixel: tổng số pixel của ảnh"],
-    size=11,
-    color=MUTED,
-    space=0,
-)
+eq(s, "qexp", 0.5, 5.7, 5.8, 0.75)
 txt(
     s,
     0.5,
@@ -1427,6 +1616,47 @@ stat(
     color=AMBER,
 )
 card(s, 8.4, 5.45, 4.43, 1.4, "Vì sao lọc", ["Ảnh mờ và trùng làm SfM lệch hoặc không đăng ký."], size=13)
+
+explain(
+    "q_blur (3) và q_exposure (20)",
+    [
+        dict(
+            keys=["qblur"],
+            meaning="Ảnh nét có nhiều cạnh sắc nên Laplacian dao động mạnh, phương sai V lớn; ảnh mờ thì V nhỏ. Chia cho mốc V_ref rồi chặn ở 1.",
+            symbols=[
+                ("I", "ảnh xám của khung hình", "độ sáng 0–255"),
+                ("∇²I", "Laplacian: đạo hàm bậc hai tại từng pixel, lớn ở cạnh sắc", ""),
+                ("V", "phương sai của Laplacian trên cả ảnh", ""),
+                ("V_ref", "mốc đo trên 6 scene Validation", "205,69"),
+                ("q_drop", "dưới ngưỡng này thì bỏ ảnh", "0,35"),
+            ],
+            steps=[
+                "Khung nét: V = 260 ⇒ min(1; 1,26) = 1.",
+                "Khung hơi rung: V = 150 ⇒ 150 / 205,69 = 0,73: giữ.",
+                "Khung mờ khi xoay nhanh: V = 60 ⇒ 0,29 < 0,35: bỏ.",
+                "Scene dev: 121 ứng viên còn 112 sau lọc mờ.",
+            ],
+        ),
+        dict(
+            keys=["qexp"],
+            meaning="Tỉ lệ pixel không bị quá tối và không bị cháy sáng. Bằng 1 là phơi sáng tốt.",
+            symbols=[
+                ("N_≤5", "số pixel có độ sáng ≤ 5 (gần đen)", "pixel"),
+                ("N_≥250", "số pixel có độ sáng ≥ 250 (cháy trắng)", "pixel"),
+                ("N_pixel", "tổng số pixel. ĐC viết bằng dấu #, nghĩa là đếm số phần tử", "640 × 480"),
+            ],
+            steps=[
+                "Ảnh 640 × 480 = 307.200 pixel.",
+                "Góc tủ tối: 3.000 pixel ≤ 5; đèn trần: 1.600 pixel ≥ 250.",
+                "q = 1 − (3.000 + 1.600) / 307.200 = 1 − 0,015 = 0,985.",
+                "Ảnh ngược sáng cửa sổ (ví dụ ĐC): 40% pixel cháy ⇒ q = 0,60.",
+            ],
+        ),
+    ],
+    "ĐC (3), (20), §7, §16.1; configs/default.yaml quality.v_ref, keyframe.blur.q_drop; run_meta.json scene 42444738",
+    "q_blur đo độ nét bằng phương sai Laplacian; V bằng 150 cho 0,73 nên giữ, V bằng 60 cho 0,29 nên bỏ. "
+    "q_exposure là tỉ lệ pixel không tối, không cháy; dấu thăng trong đề cương nghĩa là đếm số pixel. Ví dụ 4.600 pixel xấu trên 307.200 cho 0,985.",
+)
 
 s = new_slide(
     "COLMAP: SfM + MVS cho hình học và tín hiệu",
@@ -1551,6 +1781,30 @@ card(
     size=14,
 )
 
+explain(
+    "số chunk VGGT (2)",
+    [
+        dict(
+            keys=["nchunk"],
+            meaning="GPU 8 GB không chạy VGGT trên mọi keyframe một lần, nên chia thành các chunk c ảnh; hai chunk liền kề gối nhau o ảnh để nối. Mỗi chunk mới thêm được c − o ảnh.",
+            symbols=[
+                ("N_kf", "số keyframe sau SfM", "40–80"),
+                ("c", "số ảnh mỗi chunk", "12"),
+                ("o", "số ảnh gối giữa hai chunk liền kề, dùng để kiểm tra nhất quán", "2"),
+                ("⌈·⌉", "làm tròn lên số nguyên gần nhất", ""),
+            ],
+            steps=[
+                "Chunk 1 lấy ảnh 1–12.",
+                "Mỗi chunk sau lùi lại 2 ảnh rồi thêm 10: chunk 2 là 11–22, chunk 3 là 21–32, …",
+                "Ngoài 2 ảnh gối đầu tiên còn 80 − 2 = 78 ảnh, mỗi chunk thêm 10 ⇒ 7,8 ⇒ làm tròn lên 8 chunk.",
+                "Chunk 8 là ảnh 71–80 (chỉ 10 ảnh). Scene dev: 8 chunk, 134,5 s, VRAM đỉnh 6.021 MiB.",
+            ],
+        )
+    ],
+    "ĐC (2), §13, Hình 7; vggt_result.json scene 42444738",
+    "Số chunk bằng số ảnh cần phủ chia cho số ảnh mới mỗi chunk, làm tròn lên. 80 keyframe, chunk 12 ảnh, gối 2 ảnh cho 8 chunk.",
+)
+
 s = new_slide(
     "Căn tỉ lệ: Sim(3) vào COLMAP, rồi đổi sang mét",
     "D · Cách thực hiện",
@@ -1668,6 +1922,83 @@ txt(
     color=TEAL,
 )
 
+explain(
+    "hàm tin cậy (21) và w (19)",
+    [
+        dict(
+            keys=["fconf"],
+            meaning="Đổi một sai số (càng lớn càng xấu) thành điểm tin cậy từ 0 đến 1 (càng lớn càng tốt).",
+            symbols=[
+                ("x", "một sai số: e_reproj (px) hoặc σ_depth (m)", "≥ 0"),
+                ("τ", "sai số mà tại đó điểm tin cậy còn 0,37", "τ_e = 2 px, τ_σ = 0,20 m"),
+            ],
+            steps=[
+                "f(0) = 1; f(τ) = e^−1 = 0,37; f(2τ) = 0,14.",
+                "e_reproj = 0,06 px ⇒ e^(−0,06/2) = 0,97.",
+                "e_reproj = 2,4 px ⇒ e^(−1,2) = 0,30.",
+                "σ_depth = 0,21 m ⇒ e^(−0,21/0,20) = 0,35.",
+            ],
+        ),
+        dict(
+            keys=["w"],
+            meaning="Trọng số thô của view i khi nói về điểm k: nhân sáu tín hiệu. Chỉ cần một tín hiệu thấp là cả view bị hạ.",
+            symbols=[
+                ("c_model", "tin cậy của VGGT", "0–1"),
+                ("e^(−e_reproj/τ_e)", "tín hiệu chiếu lại của COLMAP SfM", "0–1"),
+                ("e^(−σ_depth/τ_σ)", "tín hiệu độ sâu của COLMAP MVS", "0–1"),
+                ("q_blur, q_texture, q_exposure", "chất lượng ảnh: nét, có vân, phơi sáng", "0–1"),
+            ],
+            steps=[
+                "Ảnh A (nét): 0,98 · 0,97 · 0,98 · 0,99 · 0,97 · 1,00 = 0,89.",
+                "Ảnh B (hơi mờ): 0,90 · 0,92 · 0,95 · 0,90 · 0,95 · 0,98 = 0,66.",
+                "Ảnh C (mờ, phản chiếu): 0,70 · 0,30 · 0,35 · 0,35 · 0,80 · 0,60 = 0,012.",
+                "Sáu tín hiệu của C chỉ thấp vừa phải, nhưng tích còn 0,012 (ví dụ ĐC §16.4).",
+            ],
+        ),
+    ],
+    "ĐC (19), (21), §16.2–§16.4 (bảng ví dụ ba ảnh A, B, C); pipeline/fusion/README.md",
+    "Hàm mũ đổi sai số thành điểm tin cậy: sai số bằng tau thì còn 0,37. Trọng số thô là tích sáu tín hiệu; ba ảnh của đề cương cho 0,89, 0,66 và 0,012.",
+)
+
+explain(
+    "w̃, P̂ (22) và w_k",
+    [
+        dict(
+            keys=["wtilde"],
+            meaning="Chia trọng số thô cho tổng của các view cùng thấy điểm k để tổng bằng 1, rồi lấy trung bình có trọng số các vị trí mà từng view đưa ra.",
+            symbols=[
+                ("V_k", "tập các view nhìn thấy điểm k", ""),
+                ("w̃_i,k", "trọng số đã chuẩn hoá", "tổng = 1"),
+                ("P_i,k", "vị trí điểm k theo view i (độ sâu VGGT đã căn)", "m"),
+                ("P̂_k", "vị trí điểm sau khi ghép", "m"),
+            ],
+            steps=[
+                "Tổng = 0,89 + 0,66 + 0,012 = 1,566.",
+                "w̃ = 0,89/1,566 = 0,57; 0,66/1,566 = 0,42; 0,012/1,566 = 0,008.",
+                "Ba view đoán độ sâu 2,00 / 2,08 / 3,40 m.",
+                "P̂ = 0,57·2,00 + 0,42·2,08 + 0,008·3,40 = 2,04 m (thật 2,05 m): C sai 1,35 m nhưng chỉ kéo lệch 2,7 cm.",
+            ],
+        ),
+        dict(
+            keys=["wk"],
+            meaning="Độ tin cậy của chính điểm đã ghép: trung bình các trọng số thô với trọng số w̃. Đưa sang điều kiện w_k > τ_w của cổng. Đây là cách nhóm chọn; ĐC chỉ nói “từ fusion”.",
+            symbols=[
+                ("w_k", "độ tin cậy của điểm k sau khi ghép", "0–1"),
+                ("τ_w", "ngưỡng tin cậy của cổng (24)", "0,5"),
+            ],
+            steps=[
+                "w_k = 0,57 · 0,89 + 0,42 · 0,66 + 0,008 · 0,012.",
+                "= 0,507 + 0,277 + 0,0001 ≈ 0,79.",
+                "0,79 > 0,5 ⇒ điểm đạt điều kiện tin cậy của cổng.",
+                f"Scene dev: w_k trung vị {vn(FUS['w_k_percentiles']['50'], 2)}, chỉ {vn(FUS['frac_w_k_above_tau_w'] * 100, 1)}% điểm > 0,5 ⇒ nút cổ chai của cổng.",
+            ],
+        ),
+    ],
+    "ĐC (22), §16.3–§16.4; pipeline/fusion/fusion.py; fusion_result.json scene 42444738",
+    "Chuẩn hoá để ba trọng số cộng lại bằng 1: 0,57, 0,42 và 0,008. Điểm ghép là trung bình có trọng số các độ sâu, ra 2,04 mét, gần giá trị thật 2,05. "
+    "w_k bằng 0,79 là độ tin cậy của điểm ghép, chuyển sang cổng.",
+)
+
 pc = GATE["condition_pass_fraction"]
 s = new_slide(
     "Plane-gated filter: làm phẳng có điều kiện",
@@ -1679,7 +2010,7 @@ s = new_slide(
         f"Kết quả thật trên scene dev: {GATE['n_planes']} mặt phẳng, chỉ {GATE['n_gate_pass']} trên {vi(GATE['n_points'])} điểm, tức {vn(GATE['frac_gate_pass'] * 100, 2)} phần trăm, qua cổng. "
         f"Điều kiện chặn chủ yếu là w_k lớn hơn ngưỡng: chỉ {vn(pc['w_k>tau_w'] * 100, 1)} phần trăm điểm đạt, và điều kiện pháp tuyến {vn(pc['theta<tau_n'] * 100, 1)} phần trăm. "
         "Nghĩa là trên scene dev cổng gần như chưa làm phẳng được gì. Em đã thử nới ngưỡng tau_w trên Validation nhưng không qua kiểm tra bỏ từng scene, nên giữ nguyên; "
-        "phần làm lại bộ dò mặt phẳng và kết quả trên Replica ở slide 29."
+        "phần làm lại bộ dò mặt phẳng và kết quả trên Replica ở slide 42."
     ),
 )
 pic(
@@ -1742,10 +2073,52 @@ txt(
                 {},
             ),
         ],
-        [("Nút cổ chai là w_k: cổng gần như không kéo điểm nào (Replica: slide 29).", {"color": RED, "bold": True})],
+        [("Nút cổ chai là w_k: cổng gần như không kéo điểm nào (Replica: slide 42).", {"color": RED, "bold": True})],
     ],
     size=13,
     space=4,
+)
+
+explain(
+    "cổng (24) và phép kéo (25)",
+    [
+        dict(
+            keys=["gate"],
+            meaning="Một điểm chỉ được kéo về mặt phẳng khi cả bốn điều kiện cùng đúng; sai một điều kiện là giữ nguyên.",
+            symbols=[
+                ("1[·]", "hàm chỉ thị: bằng 1 nếu mọi điều kiện đúng, ngược lại 0", "0 hoặc 1"),
+                ("r_k = |nᵀP_k + d|", "khoảng cách từ điểm tới mặt phẳng (23)", "τ_r = 0,05 m"),
+                ("θ_k", "góc giữa pháp tuyến cục bộ của điểm và pháp tuyến của mặt", "τ_n = 15°"),
+                ("S_struct", "nhãn mặt cấu trúc: sàn, tường, trần (không phải đồ vật)", ""),
+                ("w_k", "độ tin cậy từ fusion", "τ_w = 0,5"),
+            ],
+            steps=[
+                "Điểm trên sàn, cao 3 cm: r = 0,03 m < 0,05 ✓.",
+                "Pháp tuyến lệch 8° < 15° ✓; mặt là sàn ✓.",
+                "w_k = 0,79 > 0,5 ✓ ⇒ g = 1, được kéo.",
+                "Chân ghế sát sàn: r = 2 cm nhưng pháp tuyến lệch 80° ✗ ⇒ g = 0, giữ nguyên đồ vật.",
+            ],
+        ),
+        dict(
+            keys=["proj"],
+            meaning="Điểm qua cổng được kéo về phía mặt phẳng một phần α theo hướng pháp tuyến; điểm không qua cổng giữ nguyên, không bị xoá.",
+            symbols=[
+                ("n, d", "pháp tuyến đơn vị và hệ số của mặt phẳng: nᵀP + d = 0 trên mặt", ""),
+                ("nᵀP_k + d", "khoảng cách có dấu từ điểm tới mặt", "m"),
+                ("α", "tỉ lệ kéo", "0,5"),
+                ("P′_k", "vị trí điểm sau khi kéo", "m"),
+            ],
+            steps=[
+                "Sàn: n = (0; 1; 0), d = 0. Điểm P = (1,20; 0,03; 2,50).",
+                "nᵀP + d = 0,03 m.",
+                "P′ = P − 0,5 · 1 · 0,03 · n = (1,20; 0,015; 2,50): cách sàn còn 1,5 cm.",
+                f"Scene dev: {vn(GATE['frac_gate_pass'] * 100, 2)}% điểm được kéo, dịch tối đa {vn(GATE['displacement_cm']['max'], 1)} cm.",
+            ],
+        ),
+    ],
+    "ĐC (23)–(25), §17; configs/default.yaml plane.*; gate_result.json scene 42444738",
+    "Cổng là phép AND bốn điều kiện: gần mặt phẳng, pháp tuyến hợp, là mặt cấu trúc, và đủ tin cậy. Điểm qua cổng bị kéo nửa quãng về mặt phẳng, "
+    "ví dụ cao 3 cm còn 1,5 cm; chân ghế có pháp tuyến lệch 80 độ nên không bị kéo.",
 )
 
 s = new_slide(
@@ -1785,6 +2158,29 @@ card(
     s, 6.9, 5.0, 5.93, 1.9, "Đo hai điểm (30)", ["Lệnh: python -m pipeline.export.measure --a x y z --b x y z"], size=13
 )
 eq(s, "measure", 7.1, 6.15, 5.5, 0.55)
+
+explain(
+    "đo khoảng cách hai điểm (30)",
+    [
+        dict(
+            keys=["measure"],
+            meaning="Khoảng cách giữa hai điểm người dùng chạm trên mô hình đã ra mét: định lý Pytago trong không gian 3 chiều.",
+            symbols=[
+                ("A = (x_A, y_A, z_A)", "điểm thứ nhất trên mô hình", "m"),
+                ("B = (x_B, y_B, z_B)", "điểm thứ hai trên mô hình", "m"),
+                ("‖B − A‖₂", "khoảng cách Euclid giữa hai điểm", "m"),
+            ],
+            steps=[
+                "Ví dụ ĐC, hai đầu mép bàn: A = (0,52; 0,75; 1,20), B = (1,90; 0,75; 1,20).",
+                "Hiệu toạ độ: (1,38; 0; 0).",
+                "‖B − A‖ = √(1,38² + 0² + 0²) = 1,38 m; bàn thật 1,40 m ⇒ sai 2 cm.",
+                "Đoạn chéo: A = (0; 0; 0), B = (1,20; 0,90; 0) ⇒ √(1,44 + 0,81) = 1,50 m.",
+            ],
+        )
+    ],
+    "ĐC (30), §19; pipeline/export/measure.py",
+    "Đo hai điểm là khoảng cách Euclid. Ví dụ mép bàn: hai điểm chỉ khác nhau theo trục x 1,38 mét nên khoảng cách 1,38 mét.",
+)
 
 s = new_slide(
     "Cách đánh giá",
@@ -1837,6 +2233,30 @@ table(
 )
 eq(s, "mae", 6.5, 5.85, 4.2, 0.9)
 
+explain(
+    "sai số chiều dài MAE (32)",
+    [
+        dict(
+            keys=["mae"],
+            meaning="Trung bình độ lệch tuyệt đối giữa độ dài đo trên mô hình và độ dài thật, trên M đoạn test (không tính đoạn mốc).",
+            symbols=[
+                ("M", "số đoạn test hợp lệ", ""),
+                ("L̂_m", "độ dài đoạn thứ m đo trên mô hình", "cm"),
+                ("L_m", "độ dài thật của đoạn đó (Faro hoặc thước dây)", "cm"),
+                ("|·|", "trị tuyệt đối: đo dài hơn hay ngắn hơn đều tính là lệch", ""),
+            ],
+            steps=[
+                "Scene dev, B0, chấm mù 3 đoạn: S01 lệch +3,0 cm; S02 +1,1 cm; S03 −0,6 cm.",
+                "Lấy trị tuyệt đối: 3,0; 1,1; 0,6 cm.",
+                "MAE = (3,0 + 1,1 + 0,6) / 3 = 1,57 cm.",
+                "Median của ba số là 1,1 cm; mục tiêu ĐC: median < 5 cm.",
+            ],
+        )
+    ],
+    "ĐC (32)–(33), §20; evaluation/metrics.csv, lengths_B0_manual.csv scene 42444738",
+    "MAE là trung bình trị tuyệt đối sai số chiều dài. Ba đoạn của B0 lệch 3,0, 1,1 và 0,6 cm nên MAE bằng 1,57 cm.",
+)
+
 # =====================================================================
 # E. KẾT QUẢ (25–31)
 # =====================================================================
@@ -1874,7 +2294,7 @@ card(
     "Ý nghĩa",
     [
         "Pipeline đã chạy xuyên suốt trên một scene thật: từ video ra mô hình mét, có số đo theo thời gian và VRAM.",
-        "Đây chưa phải bảng sai số: sai số chiều dài ở slide 26; gate trên scene dev gần như không kéo điểm nào (slide 22).",
+        "Đây chưa phải bảng sai số: sai số chiều dài ở slide 38; gate trên scene dev gần như không kéo điểm nào (slide 31).",
     ],
     size=14,
     bullet=True,
@@ -1956,7 +2376,7 @@ txt(
         [("Đọc đúng con số này", {"bold": True, "color": RED, "size": 15})],
         "1 scene, 3 đoạn, một người chấm: chưa phải kết luận thống kê.",
         f"Đề xuất {f(pr['mae_cm'])} cm so với B0 {f(b0['mae_cm'])} cm, nhưng chênh nằm trong nhiễu chấm tay (±3–4 cm).",
-        "Bảng nhiều scene (đo bán tự động) ở slide 28.",
+        "Bảng nhiều scene (đo bán tự động) ở slide 40.",
     ],
     size=13,
     bullet=False,
@@ -2053,7 +2473,7 @@ s = new_slide(
         "Đề xuất chính xác hơn B0 về khoảng cách từ mô hình đến Faro, nhưng F-score ngang nhau. "
         f"Chiều dài đo bán tự động, bán kính bám 5 cm: đo được {sv['proposed']['len5_valid']} đoạn; trên đoạn đo được trung vị khoảng 1 cm. "
         "Nhưng gần một nửa số đoạn không đo được vì mô hình không phủ đầu mút, nên chưa kết luận mục tiêu dưới 5 cm cho mọi đoạn. "
-        "Held-out bốn scene đã chạy đến VGGT, chưa chạy căn tỉ lệ và đánh giá; cấu hình không được chỉnh trước lượt chạy đó."
+        "Kết quả held-out ở slide kế tiếp."
     ),
 )
 val_scenes = sorted({r["scene"] for r in PER_SCENE if r["split"] == "val"})
@@ -2096,7 +2516,61 @@ txt(
         "Đề xuất ≈ B0 về F-score; Chamfer thấp hơn khoảng 2 cm.",
         "Chiều dài: trên đoạn đo được trung vị ≈ 1 cm, nhưng chỉ đo được khoảng 2/3 số đoạn (bán kính bám 5 cm).",
         "Đoạn > 2 m: đề xuất đo được 9/19, trung vị 1,5 cm, lớn nhất 3,3 cm.",
-        [("Held-out (4 scene): mới chạy đến VGGT, chưa có số.", {"bold": True, "color": RED})],
+        [("Held-out (4 scene): slide 41.", {"bold": True})],
+    ],
+    size=12,
+    space=4,
+)
+
+# ---------- M4: held-out (chạy một lần) ----------
+h_scenes = sorted({k[0] for k in HPS})
+H3 = {v: sum(float(HPS[(sc, v)]["f_score"]) for sc in h_scenes if sc != "47331622") / (len(h_scenes) - 1) for v in ("B0", "proposed")}
+s = new_slide(
+    "M4: held-out ARKit, chạy một lần",
+    "E · Kết quả",
+    source="outputs/eval_results/heldout_{summary,per_scene}.csv (aggregate_eval.py --heldout, 26/11); WORKING_LOG.md 24–26/11",
+    notes=(
+        f"Held-out chạy đúng một lần trên bốn scene, cấu hình khoá. Trung bình: B0 F-score {f(HSUM['B0']['f_score'], 3)}, Chamfer {f(HSUM['B0']['chamfer_cm'], 1)} cm; "
+        f"đề xuất F-score {f(HSUM['proposed']['f_score'], 3)}, Chamfer {f(HSUM['proposed']['chamfer_cm'], 1)} cm. "
+        "Scene 47331622 hỏng: SfM đăng ký đủ ảnh nhưng quỹ đạo bị nhảy và trôi tỉ lệ, sai số camera 75 cm. Em giữ scene này trong bảng chính vì chỉ biết sau khi có kết quả. "
+        f"Nếu bỏ nó (phân tích phụ), đề xuất đạt F-score {f(H3['proposed'], 3)} so với B0 {f(H3['B0'], 3)}. "
+        "VGGT thuần (B1) vẫn dùng được trên scene hỏng. Sai số chiều dài trên held-out chưa đo. "
+        "Danh sách held-out có thay đổi trước khi đánh giá: hai scene bị loại (căn Faro; không đặt được mốc) và một video cùng nhà được bổ sung."
+    ),
+)
+cd = CategoryChartData()
+cd.categories = h_scenes
+for v, lab in (("B0", "B0 (COLMAP thuần)"), ("B1", "B1 (VGGT)"), ("proposed", "Đề xuất")):
+    cd.add_series(lab, [round(float(HPS[(sc, v)]["f_score"]), 3) for sc in h_scenes])
+ch = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.5), Inches(1.45), Inches(6.2), Inches(4.3), cd).chart
+style_chart(ch)
+ch.plots[0].gap_width = 60
+ch.plots[0].has_data_labels = True
+dl = ch.plots[0].data_labels
+dl.number_format, dl.number_format_is_linked, dl.position, dl.font.size = ("0.00", False, XL_LABEL_POSITION.OUTSIDE_END, Pt(10))
+for ser, col in zip(ch.plots[0].series, (TEAL, GREEN, AMBER)):
+    ser.format.fill.solid()
+    ser.format.fill.fore_color.rgb = col
+txt(s, 0.5, 5.85, 6.2, 0.35, "F-score (δ = 5 cm, cao hơn là tốt) từng scene held-out.", size=11, color=MUTED, italic=True)
+rows = [["Biến thể", "Số scene", "F-score", "Chamfer (cm)", "ATE (cm)"]]
+for v, lab in (("B0", "B0"), ("B1", "B1"), ("B3", "B3"), ("proposed", "Đề xuất")):
+    m = HSUM[v]
+    rows.append([lab, m["n_scenes"], f(m["f_score"], 3), f(m["chamfer_cm"], 1), f(m["ate_rigid_cm"], 1)])
+table(s, 6.95, 1.45, [1.4, 1.05, 1.05, 1.3, 1.08], rows, size=12, row_h=0.45, aligns=["l"] + ["c"] * 4)
+rect(s, 6.95, 3.95, 5.88, 2.95, fill=PALE)
+txt(
+    s,
+    7.1,
+    4.03,
+    5.6,
+    2.85,
+    [
+        [("Đọc bảng", {"bold": True, "color": TEAL, "size": 15})],
+        "Đề xuất ≈ B0 về F-score; B1 cao nhất trung bình.",
+        [("47331622: SfM hỏng (ATE 75 cm), vẫn tính vào trung bình.", {"bold": True, "color": RED})],
+        f"Phân tích phụ (chọn sau khi biết kết quả), bỏ scene đó: F đề xuất {f(H3['proposed'], 3)}, B0 {f(H3['B0'], 3)}.",
+        "ATE đã loại camera lệch; tính mọi camera: 47332795 14,3 cm, 47332312 18,1 cm.",
+        "Sai số chiều dài held-out: chưa đo.",
     ],
     size=12,
     space=4,
@@ -2299,9 +2773,9 @@ card(
 s = new_slide(
     "Các bước còn lại để hoàn thiện dự án",
     "F · Còn lại",
-    source="WORKING_LOG.md (mục Chưa làm được, Đã làm 16–20/11); AGENTS.md §6",
+    source="WORKING_LOG.md (mục Chưa làm được, Đã làm 16–26/11); AGENTS.md §6",
     notes=(
-        "Các việc còn lại theo thứ tự ưu tiên. Một, chạy held-out bốn scene đúng một lần với cấu hình hiện tại: đã chạy đến VGGT, còn chọn mốc, căn tỉ lệ, chấm đoạn và đánh giá. "
+        "Các việc còn lại theo thứ tự ưu tiên. Một, đo sai số chiều dài trên held-out: chấm mù đầu mút trên mô hình rồi chạy lại bước đánh giá. "
         "Hai, sáu video tự thu mới: chọn mốc, chạy từ căn tỉ lệ đến xuất, chấm mù; thêm phòng để đạt tối thiểu sáu phòng theo đề cương. "
         "Ba, thử app trên điện thoại thật với chế độ tape. "
         "Bốn, tăng độ phủ đo chiều dài: hiện chỉ khoảng hai phần ba số đoạn đo được. "
@@ -2311,7 +2785,7 @@ s = new_slide(
 )
 rows = [
     ["#", "Việc cần làm", "Mục đích", "Mốc", "Ưu tiên"],
-    ["1", "Held-out 4 scene: mốc, align → eval, chạy đúng một lần", "Bảng held-out riêng, không chỉnh tham số", "M4", "Cao"],
+    ["1", "Chiều dài held-out: chấm mù đầu mút trên mô hình, chạy lại eval", "Có sai số chiều dài trên held-out", "M4", "Cao"],
     ["2", "6 video tự thu mới: chọn mốc, align → export, chấm mù", "Đủ ≥ 6 phòng tự thu [ĐC §21]", "M5", "Cao"],
     ["3", "Thử app trên điện thoại thật (chế độ tape)", "Chứng minh luồng quay → đo chạy thật", "M6", "Cao"],
     ["4", "Tăng độ phủ đo chiều dài (≈ 2/3 đoạn đo được)", "Kết luận được mục tiêu < 5 cm", "M4–M5", "Trung bình"],
@@ -2345,12 +2819,12 @@ s = new_slide(
     "Kết luận hiện tại",
     "F · Còn lại",
     dark=True,
-    source="WORKING_LOG.md; outputs/eval_results/*.csv; metrics.csv scene dev (20/11/2026)",
+    source="WORKING_LOG.md; outputs/eval_results/*.csv; metrics.csv scene dev (26/11/2026)",
     notes=(
         "Kết luận hiện tại. Đã làm được: pipeline chín stage chạy trên ARKit, Replica và video tự thu; bảng năm scene Validation; "
-        "ba phòng tự thu đo thước dây cho trung vị 3,05 cm trên mười chín đoạn; app và backend đã build. "
+        "bảng bốn scene held-out chạy một lần; ba phòng tự thu đo thước dây cho trung vị 3,05 cm trên mười chín đoạn; app và backend đã build. "
         "Chưa chứng minh: đề xuất chưa hơn B0 rõ rệt về chiều dài; plane gate chỉ giảm khoảng 2 đến 3 phần trăm sai số mặt phẳng, chưa đạt 15 phần trăm; "
-        "held-out chưa chạy; app chưa thử trên điện thoại thật. Hướng tiếp theo: held-out một lần, thêm phòng tự thu, thử app, rồi viết báo cáo."
+        "trên held-out đề xuất không hơn B0 về F-score và hỏng theo COLMAP ở một scene; app chưa thử trên điện thoại thật. Hướng tiếp theo: đo chiều dài held-out, phát hiện SfM hỏng, thêm phòng tự thu, thử app."
     ),
 )
 cols = [
@@ -2360,7 +2834,7 @@ cols = [
         [
             "Pipeline 9 stage chạy trên ARKit, Replica, video tự thu.",
             "Tự thu 3 phòng: median 3,05 cm, 15/19 đoạn < 5 cm.",
-            "Bảng 5 Validation; app + backend đã build.",
+            "Bảng 5 Validation + 4 held-out; app đã build.",
         ],
     ),
     (
@@ -2369,14 +2843,15 @@ cols = [
         [
             "Đề xuất chưa hơn B0 rõ rệt về chiều dài.",
             f"Plane gate: {vn(r8_mean['refined_all'], 1).replace('-', '−')}% P2Plane, chưa đạt −15%.",
-            "Held-out chưa chạy; app chưa thử trên điện thoại.",
+            "Held-out: không hơn B0; 1/4 scene SfM hỏng.",
+            "App chưa thử trên điện thoại.",
         ],
     ),
     (
         "Hướng tiếp theo",
         AMBER,
         [
-            "Held-out 4 scene, chạy một lần.",
+            "Đo chiều dài held-out; tự phát hiện SfM hỏng.",
             "Thêm phòng tự thu; thử app thật.",
             "Báo cáo cuối và bảo vệ.",
         ],

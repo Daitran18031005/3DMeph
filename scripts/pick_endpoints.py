@@ -146,9 +146,13 @@ def pick_loop(doc: Dict, save: Callable[[], None], points: np.ndarray, hints: Di
     segs = doc["segments"]
     while True:
         out(f"\n[phiên] {len(segs)} đoạn đã chọn" + (f" / {len(hints)} đoạn GT" if hints else " (chưa có GT để gợi ý id)"))
-        cmd = ask("Enter = chọn đoạn mới · l = liệt kê · u = xoá đoạn cuối · q = dừng: ").strip().lower()
+        cmd = ask("Enter = chọn đoạn mới · l = liệt kê · x <id> = xoá đoạn (mốc hoặc test) · u = xoá đoạn cuối · q = dừng: ").strip().lower()
         if cmd == "q":
             return
+        if cmd == "x" or cmd.startswith("x "):
+            if ms.delete_segment(segs, cmd[1:].strip() or ask("  id đoạn cần xoá (vd. S04): "), ask, out):
+                save()
+            continue
         if cmd == "l":
             for i, h in hints.items():
                 mine = next((s for s in segs if s["id"] == i), None)

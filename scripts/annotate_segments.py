@@ -50,6 +50,7 @@ from pipeline.common.visibility import (  # noqa: E402,F401  (lõi tầm nhìn d
     point_visibility,
     project_upright,
 )
+from pipeline.export.measure import delete_segment  # noqa: E402
 
 CSV_COLUMNS = ["id", "type", "ground_truth_m", "used_as_anchor", "endpoints/notes"]
 ROLES = ("anchor", "test")
@@ -486,9 +487,13 @@ def annotate_loop(paths: Paths, sess: Dict, points: np.ndarray, snap_radius_m: f
         n_a = sum(s["role"] == "anchor" for s in segs)
         n_t = sum(s["role"] == "test" for s in segs)
         out(f"\n[phiên] {n_a}/1 mốc, {n_t} đoạn test (cần ≥ {test_min}, nên ≤ {TEST_COUNT_RANGE[1]})")
-        cmd = ask("Enter = chấm đoạn mới · l = liệt kê · u = xoá đoạn cuối · q = dừng: ").strip().lower()
+        cmd = ask("Enter = chấm đoạn mới · l = liệt kê · x <id> = xoá đoạn (mốc hoặc test) · u = xoá đoạn cuối · q = dừng: ").strip().lower()
         if cmd == "q":
             return
+        if cmd == "x" or cmd.startswith("x "):
+            if delete_segment(segs, cmd[1:].strip() or ask("  id đoạn cần xoá (vd. S04): "), ask, out):
+                save_session(paths, sess)
+            continue
         if cmd == "l":
             for s in segs:
                 out(f"  {s['id']} {s['role']:<6} {s['type']:<16} {s['length_m']:.4f} m  {s.get('label', '')}")
@@ -519,7 +524,7 @@ def annotate_loop(paths: Paths, sess: Dict, points: np.ndarray, snap_radius_m: f
             continue
         role = "anchor" if role_in == "a" else "test"
         if role == "anchor" and n_a >= 1:
-            out("  [!] đã có mốc; xoá mốc cũ bằng 'u' hoặc chọn t. Không lưu.")
+            out("  [!] đã có mốc; xoá mốc cũ bằng 'x <id>' hoặc chọn t. Không lưu.")
             continue
         types = "/".join(SEGMENT_TYPES)
         seg_type = ask(f"  Loại ({types}) [Enter = other]: ").strip() or "other"

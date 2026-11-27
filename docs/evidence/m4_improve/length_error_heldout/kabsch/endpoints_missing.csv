@@ -1,0 +1,53 @@
+scene,segment,anchor,endpoint,nn_cm,cause
+43828368,S01,False,a,B0=4.0;B1=17.4;B3=2.4;proposed=2.4,
+43828368,S01,False,b,B0=0.5;B1=8.9;B3=5.8;proposed=5.8,(không vẽ: quá giới hạn --max-maps)
+43828368,S02,False,a,B0=0.9;B1=10.8;B3=4.2;proposed=4.0,
+43828368,S02,False,b,B0=1.3;B1=4.6;B3=2.7;proposed=2.7,
+43828368,S03,False,a,B0=2.0;B1=5.0;B3=1.2;proposed=1.2,
+43828368,S03,False,b,B0=3.6;B1=10.7;B3=2.3;proposed=2.3,
+43828368,S04,False,a,B0=0.4;B1=2.6;B3=0.3;proposed=0.3,
+43828368,S04,False,b,B0=3.0;B1=9.9;B3=2.2;proposed=2.2,
+43828368,S05,False,a,B0=2.8;B1=7.2;B3=4.1;proposed=4.1,
+43828368,S05,False,b,B0=1.4;B1=12.7;B3=0.5;proposed=0.5,
+43828368,S06,False,a,B0=2.0;B1=3.0;B3=3.1;proposed=3.1,
+43828368,S06,False,b,B0=1.0;B1=6.0;B3=0.5;proposed=0.5,
+43828368,S07,True,a,B0=2.3;B1=1.7;B3=0.8;proposed=0.8,
+43828368,S07,True,b,B0=2.6;B1=1.0;B3=0.5;proposed=0.5,
+47331622,S01,False,a,B0=32.9;B1=10.1;B3=9.7;proposed=9.7,(không vẽ: quá giới hạn --max-maps)
+47331622,S01,False,b,B0=42.1;B1=1.1;B3=30.8;proposed=30.8,(không vẽ: quá giới hạn --max-maps)
+47331622,S02,False,a,B0=25.0;B1=0.4;B3=10.4;proposed=10.4,(không vẽ: quá giới hạn --max-maps)
+47331622,S02,False,b,B0=46.5;B1=4.7;B3=43.0;proposed=43.0,(không vẽ: quá giới hạn --max-maps)
+47331622,S03,True,a,B0=71.2;B1=0.6;B3=72.1;proposed=72.1,(không vẽ: quá giới hạn --max-maps)
+47331622,S03,True,b,B0=54.8;B1=4.4;B3=61.5;proposed=61.5,(không vẽ: quá giới hạn --max-maps)
+47331622,S04,False,a,B0=42.5;B1=1.4;B3=30.2;proposed=30.2,(không vẽ: quá giới hạn --max-maps)
+47331622,S04,False,b,B0=72.5;B1=1.0;B3=74.1;proposed=74.1,(không vẽ: quá giới hạn --max-maps)
+47331622,S05,False,a,B0=73.8;B1=8.6;B3=69.6;proposed=69.6,(không vẽ: quá giới hạn --max-maps)
+47331622,S05,False,b,B0=25.4;B1=3.9;B3=27.1;proposed=27.1,(không vẽ: quá giới hạn --max-maps)
+47331622,S06,False,a,B0=32.5;B1=10.2;B3=9.3;proposed=9.3,(không vẽ: quá giới hạn --max-maps)
+47331622,S06,False,b,B0=69.3;B1=3.1;B3=43.8;proposed=43.8,(không vẽ: quá giới hạn --max-maps)
+47332795,S01,False,a,B0=1.9;B1=0.5;B3=1.1;proposed=1.1,
+47332795,S01,False,b,B0=1.5;B1=9.2;B3=1.6;proposed=1.6,
+47332795,S02,False,a,B0=1.8;B1=14.2;B3=0.9;proposed=0.9,
+47332795,S02,False,b,B0=0.5;B1=17.2;B3=0.3;proposed=0.3,
+47332795,S03,False,a,B0=3.1;B1=25.2;B3=1.6;proposed=1.6,
+47332795,S03,False,b,B0=2.1;B1=9.5;B3=4.7;proposed=4.7,
+47332795,S04,False,a,B0=1.0;B1=0.4;B3=0.8;proposed=0.8,
+47332795,S04,False,b,B0=0.7;B1=1.2;B3=0.8;proposed=0.8,
+47332795,S05,True,a,B0=1.2;B1=3.5;B3=0.8;proposed=0.8,
+47332795,S05,True,b,B0=0.6;B1=5.9;B3=0.8;proposed=0.8,
+47332795,S06,False,a,B0=1.1;B1=0.2;B3=0.7;proposed=0.7,
+47332795,S06,False,b,B0=4.6;B1=10.4;B3=4.6;proposed=4.6,
+47332795,S07,False,a,B0=1.0;B1=0.8;B3=1.0;proposed=1.0,
+47332795,S07,False,b,B0=1.6;B1=1.3;B3=0.8;proposed=0.8,
+47332312,S01,False,a,B0=0.5;B1=1.8;B3=0.6;proposed=0.6,
+47332312,S01,False,b,B0=0.3;B1=1.1;B3=0.5;proposed=0.5,
+47332312,S02,False,a,B0=1.3;B1=0.7;B3=1.1;proposed=1.1,
+47332312,S02,False,b,B0=1.9;B1=0.5;B3=0.4;proposed=0.4,
+47332312,S05,False,a,B0=1.4;B1=0.7;B3=2.9;proposed=2.9,
+47332312,S05,False,b,B0=0.6;B1=5.9;B3=2.1;proposed=1.5,
+47332312,S06,False,a,B0=0.6;B1=0.1;B3=0.2;proposed=0.2,
+47332312,S06,False,b,B0=0.8;B1=1.5;B3=0.6;proposed=0.6,
+47332312,S07,False,a,B0=0.5;B1=1.5;B3=0.8;proposed=0.5,
+47332312,S07,False,b,B0=2.6;B1=1.0;B3=2.1;proposed=2.1,
+47332312,S08,True,a,B0=0.5;B1=0.8;B3=0.5;proposed=0.5,
+47332312,S08,True,b,B0=1.2;B1=1.3;B3=3.6;proposed=3.6,

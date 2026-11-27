@@ -12,7 +12,8 @@ from pipeline.common.quality import compute_g_ref, compute_v_ref
 
 REPO = Path(__file__).resolve().parents[1]
 ROOT = REPO / "data" / "raw" / "arkitscenes"
-needs_data = pytest.mark.skipif(not (ROOT / "metadata.csv").is_file(), reason="chưa có data/raw/arkitscenes")
+needs_data = pytest.mark.skipif(len(list(ROOT.glob("Training/*"))) + len(list(ROOT.glob("Validation/*"))) < 40,
+                                reason="raw không đủ 40 scene (chưa tải hoặc đã dọn đĩa): splits.csv + splits.lock vẫn là nguồn khoá")
 
 
 def _load_script():

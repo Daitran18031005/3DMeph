@@ -37,5 +37,6 @@ video_id,visit_id,split,sky_direction,source_dir,seed
 43828368,437534,heldout,Up,data/raw/arkitscenes/Training/43828368,42
 44796254,464746,heldout,Left,data/raw/arkitscenes/Training/44796254,42
 47331622,466906,heldout,Left,data/raw/arkitscenes/Training/47331622,42
+47332312,471674,heldout,Up,data/raw/arkitscenes/Training/47332312,42
 47332314,471674,heldout,Up,data/raw/arkitscenes/Training/47332314,42
 47332795,469226,heldout,Left,data/raw/arkitscenes/Training/47332795,42

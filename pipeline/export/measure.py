@@ -23,7 +23,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -136,6 +136,21 @@ def add_segment(doc: Dict, seg_id: str, a, b, note: str = "", a_index: Optional[
     else:
         segs.append(seg)
     return seg
+
+
+def delete_segment(segs: List[Dict], seg_id: str, ask: Callable[[str], str] = input, out: Callable[[str], None] = print) -> bool:
+    """Xoá đoạn theo id (không phân biệt hoa thường, mốc hay test) sau khi hỏi y/n; `True` nếu đã xoá. Người gọi tự lưu file."""
+    gone = next((s for s in segs if s["id"].lower() == seg_id.strip().lower()), None)
+    if gone is None:
+        out(f"  [!] không có đoạn {seg_id!r}; gõ 'l' để xem danh sách")
+        return False
+    role = " (MỐC)" if gone.get("role") == "anchor" else ""
+    if ask(f"  Xoá {gone['id']}{role} {gone['length_m']:.4f} m? (y/n): ").strip().lower() != "y":
+        out("  giữ nguyên.")
+        return False
+    segs.remove(gone)
+    out(f"  đã xoá {gone['id']}{role}")
+    return True
 
 
 # ---------------------------------------------------------------------------

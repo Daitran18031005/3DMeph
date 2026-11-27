@@ -251,6 +251,20 @@ def test_vong_cham_luu_tung_doan_xoa_va_resume(tmp_path):
     assert [s["id"] for s in again["segments"]] == ["S01", "S02"] and again["segments"][1]["type"] == "other"
 
 
+def test_vong_cham_xoa_moc_va_doan_giua_theo_id(tmp_path):
+    paths = make_paths(tmp_path)
+    sess = make_session([seg(1, "anchor", (0, 0, 0), (1.5, 0, 0)), seg(2, "test", (0, 1, 0), (1, 1, 0)), seg(3, "test", (0, 2, 0), (1, 2, 0))])
+    ask = Script(["x S01", "y",          # xoá mốc, id gõ cùng lệnh
+                  "x", "s02", "n",       # hỏi id, từ chối xác nhận: giữ nguyên
+                  "x S09",               # không có id này
+                  "q"])
+    logs = []
+    an.annotate_loop(paths, sess, np.zeros((1, 3)), SNAP, ask=ask, out=logs.append)
+    assert [s["id"] for s in an.load_session(paths)["segments"]] == ["S02", "S03"]
+    assert any("đã xoá S01 (MỐC)" in m for m in logs) and any("giữ nguyên" in m for m in logs) and any("không có đoạn" in m for m in logs)
+    assert an.next_id(sess["segments"]) == "S04"                           # id mới không trùng sau khi xoá ở giữa
+
+
 def test_vong_cham_tu_choi_mốc_thứ_hai_va_khong_luu_khi_n(tmp_path):
     paths = make_paths(tmp_path)
     sess = make_session([seg(1, "anchor", (0, 0, 0), (1.5, 0, 0))])

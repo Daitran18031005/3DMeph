@@ -26,6 +26,7 @@ EQ = {
     # COLMAP / VGGT
     "ereproj": r"$e_{reproj}=\left\|\pi(RX+t)-x\right\|$",
     "cmodel": r"$c_{model}=1-\dfrac{1}{\mathrm{conf}}$",
+    "sigmadepth": r"$\sigma_{depth}=\left|D_{photo}(u,v)-D_{geo}(u,v)\right|$",  # (12)
     # căn tỉ lệ
     "sm": r"$s_{m}=\dfrac{L_{real}}{L_{model}}$",  # (4)
     "umeyama1": r"$y\approx s\,R\,x+t$",  # (13)

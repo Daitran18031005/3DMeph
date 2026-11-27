@@ -202,11 +202,13 @@ def main(argv=None) -> int:
     ap.add_argument("--target", choices=["points", "mesh"], default="points", help="snap vào đám điểm (mặc định) hay mặt model.glb (chỉ proposed)")
     ap.add_argument("--out", default="docs/evidence/m4_improve/length_error")
     ap.add_argument("--max-maps", type=int, default=40, help="số đầu mút thiếu điểm tối đa vẽ ảnh chiếu mỗi scene")
+    ap.add_argument("--allow-heldout", action="store_true", help="đo scene held-out (chỉ sau lượt eval duy nhất, cùng quy tắc đã đặt trước)")
     a = ap.parse_args(argv)
     root = Path(a.root)
     cfg = cfgmod.load_config(root / "configs" / "default.yaml")
     splits = sp.load_splits(root / "data" / "splits.csv")
-    bad = [v for v in a.scenes if splits.get(v) not in (sp.SPLIT_TRAIN, sp.SPLIT_VAL)]
+    allowed = (sp.SPLIT_TRAIN, sp.SPLIT_VAL) + ((sp.SPLIT_HELDOUT,) if a.allow_heldout else ())
+    bad = [v for v in a.scenes if splits.get(v) not in allowed]
     if bad:
         print(f"[LỖI] scene không phải train/Validation (held-out bị chặn): {bad}")
         return 1

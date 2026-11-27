@@ -27,7 +27,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -43,6 +43,7 @@ from pipeline.alignment.stage import load_colmap_cameras, model_fingerprint  # n
 from pipeline.common import config as cfgmod  # noqa: E402
 from pipeline.common import splits as sp  # noqa: E402
 from pipeline.common.io import read_json, write_json  # noqa: E402
+from pipeline.common.schema import read_keyframes_csv  # noqa: E402
 
 
 def validate_obs(obs: List[Dict]) -> List[Dict]:
@@ -59,12 +60,43 @@ def summarize(res: Dict) -> str:
     return f"L_model = {res['L_model']:.5f} đv COLMAP; " + "; ".join(parts)
 
 
-def save_anchor(path: Path, obs: List[Dict], res: Dict, n_registered: int, overwrite: bool = False, fingerprint: Optional[str] = None) -> Dict:
-    """Ghi L_model và chi tiết vào scale_anchor.json (giữ nguyên các khoá cũ). Có sẵn L_model thì cần overwrite."""
+def load_dense_cameras(layout, keyframe_cams: Dict) -> Tuple[Dict, Dict[int, int]]:
+    """Camera của tập ứng viên dày (`sparse_full`) và ánh xạ id keyframe → id ứng viên (theo `src_name`).
+    Dừng nếu tâm camera của một keyframe khác tâm ảnh gốc tương ứng: hai model không cùng hệ toạ độ (chạy lại SfM dở dang)."""
+    dense = load_colmap_cameras(layout, "sparse_full")
+    cand = {r["src_name"]: int(r["view_id"]) for r in read_keyframes_csv(layout.metadata / "candidates.csv")}
+    kf_to_cand = {int(r["view_id"]): cand[r["src_name"]] for r in read_keyframes_csv(layout.metadata / "keyframes.csv")}
+    for v, c in keyframe_cams.items():
+        d = dense.get(kf_to_cand[v])
+        if d is None or not np.allclose(d["center"], c["center"], atol=1e-6):
+            raise ValueError(f"keyframe {v} không trùng ảnh {kf_to_cand[v]} của sparse_full: không dùng được --dense")
+    return dense, kf_to_cand
+
+
+def initial_clicks(anchor: Dict, kf_to_cand: Optional[Dict[int, int]]) -> Dict[tuple, List[float]]:
+    """Điểm đã click trước đó nạp sẵn vào chế độ dày: quan sát dày cũ, hoặc quan sát keyframe đổi sang id ứng viên."""
+    if kf_to_cand is None:
+        return {}
+    obs = anchor.get("observations_2d_dense")
+    if obs is None:
+        obs = [dict(o, view=kf_to_cand[o["view"]]) for o in anchor.get("observations_2d", [])]
+    return {(o["view"], o["endpoint"]): list(o["uv"]) for o in obs}
+
+
+def save_anchor(path: Path, obs: List[Dict], res: Dict, n_registered: int, overwrite: bool = False, fingerprint: Optional[str] = None,
+                dense: bool = False) -> Dict:
+    """Ghi L_model và chi tiết vào scale_anchor.json (giữ nguyên các khoá cũ). Có sẵn L_model thì cần overwrite.
+    `dense`: view là id ứng viên, ghi vào `observations_2d_dense` và bỏ `observations_2d` (B1 hiểu khoá đó là id keyframe)."""
     anchor = read_json(path)
     if "L_model" in anchor and not overwrite:
         raise FileExistsError(f"{path} đã có L_model = {anchor['L_model']}; thêm --overwrite để thay")
-    anchor.update(L_model=res["L_model"], L_model_unit="đv COLMAP (chưa mét)", observations_2d=obs,
+    for k in ("observations_2d", "observations_2d_dense", "image_set"):
+        anchor.pop(k, None)
+    if dense:
+        anchor.update(observations_2d_dense=obs, image_set="candidates (sparse_full)")
+    else:
+        anchor.update(observations_2d=obs)
+    anchor.update(L_model=res["L_model"], L_model_unit="đv COLMAP (chưa mét)",
                   triangulated_endpoints_colmap={"a": res["a"]["xyz"], "b": res["b"]["xyz"]},
                   reproj_px={"a": res["a"]["reproj_px"], "b": res["b"]["reproj_px"]},
                   max_ray_angle_deg={"a": res["a"]["max_ray_angle_deg"], "b": res["b"]["max_ray_angle_deg"]},
@@ -95,11 +127,16 @@ def fit_zoom(screen_h: Optional[int], img_h: int = 640, reserve: int = 170) -> f
     return round(max(ZOOM_MIN, min(1.5, (screen_h - reserve) / img_h)), 2)
 
 
-def run_gui(layout, cams, anchor: Dict, zoom: float, views: List[int]) -> Optional[List[Dict]]:
+def run_gui(layout, cams, anchor: Dict, zoom: float, views: List[int], img_dir: Optional[Path] = None,
+            initial: Optional[Dict[tuple, List[float]]] = None) -> Optional[List[Dict]]:
     import cv2
-    saved: Dict[tuple, List[float]] = {}                       # (view, "a"|"b") → [u, v] đã lưu
+    img_dir = img_dir or layout.keyframes
+    saved: Dict[tuple, List[float]] = {k: v for k, v in (initial or {}).items() if k[0] in cams}   # (view, "a"|"b") → [u, v] đã lưu
     clicks: Dict[tuple, List[float]] = {}                      # (view, "a"|"b") → [u, v] chưa lưu
-    state = {"i": 0, "ep": "a", "zoom": zoom}
+    seen = [i for i, v in enumerate(views) if any(k[0] == v for k in saved)]
+    state = {"i": seen[0] if seen else 0, "ep": "a", "zoom": zoom}
+    if saved:
+        print(f"[click] nạp sẵn {len(saved)} điểm đã click (phím x để xoá điểm sai)")
     colors = {"a": (0, 0, 255), "b": (255, 128, 0)}
     win = f"Click mốc {anchor.get('id', '?')} ({anchor.get('label', '')})"
 
@@ -116,9 +153,9 @@ def run_gui(layout, cams, anchor: Dict, zoom: float, views: List[int]) -> Option
     cv2.setMouseCallback(win, on_mouse)
     while True:
         v = views[state["i"]]
-        img = cv2.imread(str(layout.keyframes / f"{v:04d}.jpg"))
+        img = cv2.imread(str(img_dir / f"{v:04d}.jpg"))
         if img is None:
-            print(f"[LỖI] không đọc được keyframe {v:04d}.jpg")
+            print(f"[LỖI] không đọc được ảnh {img_dir / f'{v:04d}.jpg'}")
             return None
         zoom = state["zoom"]
         img = cv2.resize(img, None, fx=zoom, fy=zoom, interpolation=cv2.INTER_LINEAR)
@@ -145,6 +182,8 @@ def run_gui(layout, cams, anchor: Dict, zoom: float, views: List[int]) -> Option
             state["i"] = (state["i"] + 1) % len(views)
         elif k in (ord("a"), 2424832):
             state["i"] = (state["i"] - 1) % len(views)
+        elif k in (ord("["), ord("]")):                       # nhảy 10 ảnh (tập dày có hàng trăm ảnh)
+            state["i"] = (state["i"] + (10 if k == ord("]") else -10)) % len(views)
         elif k in (ord("+"), ord("=")):
             state["zoom"] = round(min(ZOOM_MAX, state["zoom"] + ZOOM_STEP), 2)
         elif k in (ord("-"), ord("_")):
@@ -187,7 +226,13 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true", help="in kết quả đã lưu, không GUI")
     ap.add_argument("--from-json", metavar="FILE", help="nạp danh sách quan sát [{view,a,b}] từ JSON (không GUI) rồi tam giác hoá")
     ap.add_argument("--overwrite", action="store_true", help="cho phép ghi đè L_model đã có")
+    ap.add_argument("--dense", action="store_true",
+                    help="click trên tập ứng viên dày đã có pose (frames/candidates + sparse_full) thay vì 80 keyframe; chỉ self_collected/, app/; "
+                         "--views khi đó là id ứng viên; phím [ ] nhảy 10 ảnh")
     args = ap.parse_args(argv)
+    if args.dense and not args.scene.startswith(("self_collected/", "app/")):
+        print("[LỖI] --dense chỉ cho scene self_collected/ hoặc app/ (B1 trên ARKit cần mốc click ở id keyframe)")
+        return 1
 
     root = Path(args.root)
     try:
@@ -203,10 +248,14 @@ def main(argv=None) -> int:
         return 1
     anchor = read_json(path)
     if args.check:
-        print(json.dumps({k: anchor.get(k) for k in ("id", "label", "L_real", "L_model", "observations_2d", "reproj_px", "max_ray_angle_deg")}, ensure_ascii=False, indent=1))
+        print(json.dumps({k: anchor.get(k) for k in ("id", "label", "L_real", "L_model", "image_set", "observations_2d", "observations_2d_dense", "reproj_px",
+                                                     "max_ray_angle_deg")}, ensure_ascii=False, indent=1))
         return 0
+    kf_to_cand = None
     try:
         cams = load_colmap_cameras(layout)
+        if args.dense:
+            cams, kf_to_cand = load_dense_cameras(layout, cams)
     except Exception as e:  # noqa: BLE001 — báo lỗi đọc model rồi thoát mã 1
         print(f"[LỖI] {type(e).__name__}: {e}")
         return 1
@@ -224,7 +273,7 @@ def main(argv=None) -> int:
             return 1
         zoom = args.zoom or fit_zoom(screen_height())
         print(f"[click] tỉ lệ hiển thị {zoom} (ảnh {int(480 * zoom)}×{int(640 * zoom)} px); phím + / - để đổi nếu ảnh vẫn bị khuất")
-        obs = run_gui(layout, cams, anchor, zoom, views)
+        obs = run_gui(layout, cams, anchor, zoom, views, layout.candidates if args.dense else None, initial_clicks(anchor, kf_to_cand))
         if obs is None:
             print("[click] thoát, không ghi")
             return 2
@@ -234,7 +283,7 @@ def main(argv=None) -> int:
         print(f"[LỖI] {e}")
         return 1
     print("[click] " + summarize(res))
-    save_anchor(path, obs, res, len(cams), overwrite=args.overwrite, fingerprint=model_fingerprint(layout))
+    save_anchor(path, obs, res, len(cams), overwrite=args.overwrite, fingerprint=model_fingerprint(layout), dense=args.dense)
     print(f"[click] đã ghi L_model vào {path}")
     return 0
 

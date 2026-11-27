@@ -155,6 +155,14 @@ def test_pick_loop_luu_moi_doan_goi_y_id_tu_gt_va_ho_tro_xoa():
     assert saves == [1, 2, 1]
 
 
+def test_pick_loop_xoa_doan_giua_theo_id():
+    pts = np.array([[0, 0, 0], [1, 0, 0]])
+    doc, saves = new_doc(), []
+    pe.pick_loop(doc, lambda: saves.append([s["id"] for s in doc["segments"]]), pts, {}, pick=lambda p, t: (0, 1),
+                 ask=scripted(["", "S01", "", "y", "", "S02", "", "y", "x s01", "y", "q"]), out=lambda s: None)
+    assert saves[-1] == ["S02"] and len(saves) == 3
+
+
 def test_pick_loop_blind_khong_in_gt_va_do_lech_con_mac_dinh_thi_in():
     pts = np.array([[0, 0, 0], [1, 0, 0]])
     hints = {"S01": {"gt_m": 1.2345, "anchor": False, "label": "rộng tủ"}}

@@ -50,6 +50,8 @@ def cloud_path(layout: SceneLayout, variant: str) -> Path:
         return base.colmap_metric / "fused_metric.ply"
     if variant == "B1":
         return base.vggt_metric / "points_metric.ply"
+    if variant == "B2":                                    # không nằm trong VARIANTS mặc định: chạy qua scripts/baseline_b2.py
+        return base.vggt_metric.parent / "metric_prior" / "points_metric.ply"
     if variant == "B3":
         return base.fusion / "fused_points.ply"
     if variant == "proposed":
@@ -62,8 +64,9 @@ def cloud_path(layout: SceneLayout, variant: str) -> Path:
 def camera_centers(layout: SceneLayout, variant: str, load_cameras: Callable[[SceneLayout], Dict[int, Dict]]) -> Dict[int, np.ndarray]:
     """view_id → tâm camera (mét) trong cùng hệ với point cloud của biến thể: COLMAP × `s_m` (B0, B3, proposed, abl_quality) hoặc chuỗi VGGT (B1)."""
     base = base_layout(layout)
-    if variant == "B1":
-        d = read_json(base.vggt_metric / "cameras_metric.json")
+    if variant in ("B1", "B2"):
+        sub = base.vggt_metric if variant == "B1" else base.vggt_metric.parent / "metric_prior"
+        d = read_json(sub / "cameras_metric.json")
         return {int(k): np.asarray(v, dtype=np.float64) for k, v in d["centers"].items()}
     s_m = float(read_json(base.alignment / "scale.json")["s_m"])
     return {v: np.asarray(c["center"], dtype=np.float64) * s_m for v, c in load_cameras(base).items()}

@@ -26,10 +26,11 @@ from . import ar_metric
 from .ransac import metric_scale, ransac_sim3, reference_distance, threshold_from_ratio
 
 
-def load_colmap_cameras(layout: SceneLayout) -> Dict[int, Dict]:
-    """view_id → {K, R, t, center} của mọi ảnh đã đăng ký trong `baselines/colmap/sfm/sparse/0` (đv COLMAP)."""
+def load_colmap_cameras(layout: SceneLayout, model: str = "sparse") -> Dict[int, Dict]:
+    """view_id → {K, R, t, center} của mọi ảnh đã đăng ký trong `baselines/colmap/sfm/<model>/0` (đv COLMAP).
+    `model="sparse_full"`: tập ứng viên dày, id là id ứng viên (cùng hệ toạ độ với `sparse`)."""
     import pycolmap
-    sparse = layout.colmap_sfm / "sparse" / "0"
+    sparse = layout.colmap_sfm / model / "0"
     if not (sparse / "images.bin").is_file():
         raise StageError(E_MISSING_INPUT, f"thiếu {sparse}: chạy stage sfm trước")
     rec = pycolmap.Reconstruction(str(sparse))

@@ -15,8 +15,8 @@
     <text x="230" y="78" font-size="12" text-anchor="middle" fill="#5B6B73">khoá ngưỡng, bảng val</text>
     <rect x="310" y="24" width="146" height="66" rx="6" fill="#FDF3E3" stroke="#E8A33D"/>
     <text x="383" y="44" font-size="15" font-weight="bold" fill="#B9781B" text-anchor="middle">5 held-out → 4</text>
-    <text x="383" y="62" font-size="12" text-anchor="middle">loại 44796254: Faro lệch</text>
-    <text x="383" y="78" font-size="12" text-anchor="middle" fill="#C8453B" font-weight="bold">chạy 1 lần · chưa chạy</text>
+    <text x="383" y="62" font-size="12" text-anchor="middle">loại 2, thêm 1 cùng nhà</text>
+    <text x="383" y="78" font-size="12" text-anchor="middle" fill="#2F8F5B" font-weight="bold">đã chạy 1 lần (26/11)</text>
     <text x="230" y="107" font-size="11.5" text-anchor="middle" fill="#5B6B73" font-style="italic">Một nhà (venue) không nằm ở hai tập; không chỉnh tham số trên held-out.</text>
 
     <text x="4" y="133" font-size="13" font-weight="bold">Replica · nhãn preseg 16/18 scene · render Open3D</text>
@@ -31,13 +31,13 @@
 
     <text x="4" y="221" font-size="13" font-weight="bold">Video tự thu bằng điện thoại · đo thước dây</text>
     <rect x="4" y="230" width="146" height="58" rx="6" fill="#E9F5EE" stroke="#3E9B6B"/>
-    <text x="77" y="252" font-size="14" font-weight="bold" fill="#2E7A52" text-anchor="middle">3 phòng chấm xong</text>
-    <text x="77" y="272" font-size="12" text-anchor="middle">19 đoạn thước dây</text>
+    <text x="77" y="252" font-size="14" font-weight="bold" fill="#2E7A52" text-anchor="middle">8 video chấm xong</text>
+    <text x="77" y="272" font-size="12" text-anchor="middle">53/72 đoạn thước dây</text>
     <rect x="157" y="230" width="146" height="58" rx="6" fill="#F4F7F8" stroke="#D5DEE2"/>
-    <text x="230" y="252" font-size="14" font-weight="bold" text-anchor="middle">6 video mới</text>
-    <text x="230" y="272" font-size="12" text-anchor="middle">đã chạy đến VGGT</text>
+    <text x="230" y="252" font-size="14" font-weight="bold" text-anchor="middle">5 không gian</text>
+    <text x="230" y="272" font-size="12" text-anchor="middle">quay hai đợt</text>
     <rect x="310" y="230" width="146" height="58" rx="6" fill="#FBEEEC" stroke="#C8453B"/>
-    <text x="383" y="252" font-size="14" font-weight="bold" fill="#C8453B" text-anchor="middle">1 bị từ chối</text>
-    <text x="383" y="272" font-size="11.5" text-anchor="middle">E_TOO_FEW_KEYFRAMES</text>
+    <text x="383" y="252" font-size="14" font-weight="bold" fill="#C8453B" text-anchor="middle">2 video loại</text>
+    <text x="383" y="272" font-size="11.5" text-anchor="middle">4152 mờ · 4207 SfM sai</text>
   </g>
 </svg>

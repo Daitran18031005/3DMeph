@@ -112,6 +112,34 @@ def test_script_from_json_ghi_L_model_va_chong_ghi_de(tmp_path, monkeypatch, cap
     assert "chưa đăng ký" in capsys.readouterr().out
 
 
+def test_che_do_day_anh_xa_keyframe_nap_diem_cu_va_ghi_khoa_rieng(tmp_path, monkeypatch):
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        import click_anchor_2d as ca
+    finally:
+        sys.path.remove(str(SCRIPTS))
+    c = cams3()
+    dense = {0: c[2], 5: c[0], 9: c[1]}                                    # keyframe 0, 1 là ứng viên 5, 9
+    rows = {"candidates.csv": [{"view_id": v, "src_name": f"s{v}"} for v in (0, 5, 9)],
+            "keyframes.csv": [{"view_id": 0, "src_name": "s5"}, {"view_id": 1, "src_name": "s9"}]}
+    monkeypatch.setattr(ca, "load_colmap_cameras", lambda lay, model="sparse": dense)
+    monkeypatch.setattr(ca, "read_keyframes_csv", lambda p: rows[p.name])
+    layout = type("L", (), {"metadata": tmp_path})()
+    got, m = ca.load_dense_cameras(layout, {0: c[0], 1: c[1]})
+    assert got is dense and m == {0: 5, 1: 9}
+    with pytest.raises(ValueError, match="không trùng"):
+        ca.load_dense_cameras(layout, {0: c[1]})                           # tâm lệch: hai model khác hệ
+    old = {"observations_2d": [{"view": 1, "endpoint": "b", "uv": [3.0, 4.0]}]}
+    assert ca.initial_clicks(old, m) == {(9, "b"): [3.0, 4.0]} and ca.initial_clicks(old, None) == {}
+    path = tmp_path / "scale_anchor.json"
+    pio.write_json(path, dict(old, id="S1"))
+    res = {"L_model": 1.0, **{k: {"xyz": [0, 0, 0], "reproj_px": [0.1], "max_ray_angle_deg": 9.0, "views": [9]} for k in "ab"}}
+    saved = ca.save_anchor(path, [{"view": 9, "endpoint": "b", "uv": [3, 4]}], res, 3, dense=True)
+    assert "observations_2d" not in saved and saved["observations_2d_dense"][0]["view"] == 9 and saved["image_set"].startswith("candidates")
+    assert ca.initial_clicks(saved, m) == {(9, "b"): [3, 4]}
+    assert ca.main(["--scene", "arkitscenes/777", "--dense"]) == 1
+
+
 def test_validate_obs_view_trung():
     sys.path.insert(0, str(SCRIPTS))
     try:
