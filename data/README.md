@@ -9,8 +9,8 @@ Nguồn thật của danh sách scene là **thư mục trên đĩa + `metadata.c
 |---|---|
 | `raw/arkitscenes/{Training,Validation}/<video_id>/` | asset thô: `lowres_wide.zip`, `lowres_wide_intrinsics.zip`, `lowres_wide.traj`, `lowres_depth.zip`, `highres_depth.zip`, `confidence.zip`, `<id>_3dod_mesh.ply` |
 | `raw/arkitscenes/metadata.csv` | `video_id, visit_id, sky_direction, fold, has_laser_scanner_point_clouds, is_in_upsampling, is_in_threedod` |
-| `raw/arkitscenes/laser_scanner_point_clouds/<visit_id>/` | laser Faro: `.ply` + `_pose.txt` (đã tải 7 visit: scene dev và 6 Validation; held-out **chưa tải**) |
-| `raw/replica/<scene>/` | `mesh.ply` + `textures/`; **thiếu** `preseg`, `semantic`, `glass.sur` (ĐC §11) |
+| `raw/arkitscenes/laser_scanner_point_clouds/<visit_id>/` | laser Faro: `.ply` + `_pose.txt`; visit 471952 (scene 47204552 đã loại) đã xoá ngày 30/11/2026, muốn căn lại phải tải lại |
+| `raw/replica/<scene>/` | `mesh.ply` + nhãn `preseg`, `semantic`, `glass.sur` (10 scene đã dùng); `textures/`, `habitat/` đã xoá ngày 30/11/2026 (mã không đọc) |
 | `scenes/<dataset>/<scene_id>/` | cây thư mục một scene theo ĐC §9 (xem README gốc); sinh từ M1 |
 | `self_collected/` | 6–8 phòng tự quay (cross-domain, chưa có) |
 | `processed/` | kết quả chạy thử cũ (COLMAP trên 121 ảnh); không thuộc cây Mục 9 |
