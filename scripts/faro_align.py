@@ -54,7 +54,7 @@ class StopError(RuntimeError):
 # ---------------------------------------------------------------------------
 
 
-def resolve_scene(root: Path, scene: str) -> Dict:
+def resolve_scene(root: Path, scene: str, allow_heldout: bool = False) -> Dict:
     """`arkitscenes/<video_id>` → thông tin scene. Chỉ nhận train/val; held-out → HeldoutError."""
     try:
         dataset, vid = scene.split("/", 1)
@@ -64,7 +64,7 @@ def resolve_scene(root: Path, scene: str) -> Dict:
         raise ValueError(f"chưa hỗ trợ dataset {dataset!r}")
     splits_csv = root / "data" / "splits.csv"
     splits = sp.load_splits(splits_csv)                 # kiểm splits.lock
-    if splits.get(vid) == sp.SPLIT_HELDOUT:
+    if splits.get(vid) == sp.SPLIT_HELDOUT and not allow_heldout:
         raise sp.HeldoutError(f"scene {vid} là held-out: không căn/chấm Faro ở bước này (chạy đúng một lần)")
     if vid not in splits:
         raise ValueError(f"scene {vid} không có trong splits.csv")
@@ -306,7 +306,11 @@ class HighresSource:
         self.traj = adapters.Trajectory.from_file(raw_dir / "lowres_wide.traj")
         self.intr = adapters.read_intrinsics(self.intr_reader)
         self.intr_ts = np.array(sorted(self.intr))
-        self.entries = sorted(self.depth.list_pngs(), key=adapters.frame_timestamp)
+        entries = sorted(self.depth.list_pngs(), key=adapters.frame_timestamp)
+        # Khung ngoài đoạn [t_min, t_max] của .traj không có pose để nội suy (42897599: 1 khung sớm 0,33 s): bỏ, không ngoại suy.
+        keep = [self.traj.t_min <= adapters.frame_timestamp(e) <= self.traj.t_max for e in entries]
+        self.n_outside_traj = len(entries) - sum(keep)
+        self.entries = [e for e, k in zip(entries, keep) if k]
         self.ts = np.array([adapters.frame_timestamp(e) for e in self.entries])
 
     def close(self):
@@ -506,6 +510,8 @@ def run_alignment(info: Dict, out_dir: Path, args) -> int:
     t0 = time.time()
     src = HighresSource(info["raw_dir"])
     try:
+        if src.n_outside_traj:
+            print(f"[pha 3] bỏ {src.n_outside_traj} khung highres_depth nằm ngoài đoạn thời gian của .traj")
         print(f"[pha 3] {len(src.entries)} khung highres_depth; pose {len(src.traj)} dòng, khoảng cách pose lớn nhất quanh khung: "
               f"{max(src.traj.gap_at(float(t)) for t in src.ts):.3f} s")
         mesh_v = load_mesh_vertices(info["raw_dir"], info["video_id"])
@@ -725,6 +731,7 @@ def main(argv=None) -> int:
     ap.add_argument("--scene", required=True, help="arkitscenes/<video_id>")
     ap.add_argument("--root", default=str(REPO))
     ap.add_argument("--phase", type=int, default=0, help="1 = chỉ kiểm giả thuyết dữ liệu Faro; 0 (mặc định) = pha 2–7, ghi bản ứng viên")
+    ap.add_argument("--allow-heldout", action="store_true", help="cho phép scene held-out (chỉ chuẩn bị GT trước lần chạy duy nhất)")
     ap.add_argument("--commit", action="store_true", help="ghi bản chính thức từ bản ứng viên (chỉ sau khi đã đọc báo cáo và đồng ý)")
     ap.add_argument("--source", choices=("faro", "highres_depth"), default="faro", help="nguồn GT khi --commit (highres_depth = dự phòng)")
     ap.add_argument("--gt-voxel", type=float, default=0.01, help="voxel (m) của faro_scene_frame.ply khi --commit")
@@ -733,7 +740,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     try:
-        info = resolve_scene(Path(args.root), args.scene)
+        info = resolve_scene(Path(args.root), args.scene, args.allow_heldout)
     except (sp.HeldoutError, sp.LockError, ValueError, FileNotFoundError) as e:
         print(f"[LỖI] {type(e).__name__}: {e}")
         return 1

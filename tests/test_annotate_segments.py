@@ -60,8 +60,8 @@ def test_chieu_dai_theo_cong_thuc_30():
 @pytest.mark.parametrize("mutate,expected", [
     (lambda s: s[1:], "cần đúng 1 đoạn mốc"),                                          # không có mốc
     (lambda s: s + [seg(90, "anchor", (5, 5, 0), (6.5, 5, 0))], "cần đúng 1 đoạn mốc"),   # hai mốc
-    (lambda s: [seg(1, "anchor", (0, 0, 0), (0.8, 0, 0))] + s[1:], "ngoài 1.0–2.0 m"),
-    (lambda s: [seg(1, "anchor", (0, 0, 0), (2.5, 0, 0))] + s[1:], "ngoài 1.0–2.0 m"),
+    (lambda s: [seg(1, "anchor", (0, 0, 0), (0.8, 0, 0))] + s[1:], "ngoài 1.0–2.5 m"),
+    (lambda s: [seg(1, "anchor", (0, 0, 0), (2.6, 0, 0))] + s[1:], "ngoài 1.0–2.5 m"),
     (lambda s: [seg(1, "anchor", (0, 0, 0), (1.5, 0, 0), confirmed_not_glass=False)] + s[1:], "chưa xác nhận mốc"),
     (lambda s: s[:-1], "cần ≥ 12 đoạn test"),                                          # chỉ 11 test
     (lambda s: s + [seg(2, "test", (9, 9, 0), (9, 10, 0))], "id trùng"),
@@ -140,6 +140,17 @@ def test_finalize_tu_choi_khi_loi_hoac_ghi_de(tmp_path):
     with pytest.raises(an.AnnotationError, match="--overwrite"):
         an.finalize(paths, sess, SNAP)
     an.finalize(paths, sess, SNAP, overwrite=True)
+
+
+def test_finalize_test_min_ha_nguong_so_doan_test_cho_validation(tmp_path):
+    paths = make_paths(tmp_path)
+    sess = make_session(good_segments(5))
+    with pytest.raises(an.AnnotationError, match="không đạt luật kiểm"):
+        an.finalize(paths, sess, SNAP)                                   # mặc định vẫn ≥ 12
+    an.finalize(paths, sess, SNAP, test_min=5)
+    assert len(paths.csv.read_text(encoding="utf-8").splitlines()) == 7   # tiêu đề + 1 mốc + 5 đoạn test
+    with pytest.raises(an.AnnotationError, match="không đạt luật kiểm"):
+        an.finalize(make_paths(tmp_path / "b"), make_session(good_segments(4)), SNAP, test_min=5)
 
 
 def test_phat_hien_csv_bi_sua_tay(tmp_path):
@@ -238,6 +249,20 @@ def test_vong_cham_luu_tung_doan_xoa_va_resume(tmp_path):
     an.annotate_loop(paths, saved, pts, SNAP, pick=lambda p, t: next(picks2), ask=ask2, out=logs.append)
     again = an.load_session(paths)
     assert [s["id"] for s in again["segments"]] == ["S01", "S02"] and again["segments"][1]["type"] == "other"
+
+
+def test_vong_cham_xoa_moc_va_doan_giua_theo_id(tmp_path):
+    paths = make_paths(tmp_path)
+    sess = make_session([seg(1, "anchor", (0, 0, 0), (1.5, 0, 0)), seg(2, "test", (0, 1, 0), (1, 1, 0)), seg(3, "test", (0, 2, 0), (1, 2, 0))])
+    ask = Script(["x S01", "y",          # xoá mốc, id gõ cùng lệnh
+                  "x", "s02", "n",       # hỏi id, từ chối xác nhận: giữ nguyên
+                  "x S09",               # không có id này
+                  "q"])
+    logs = []
+    an.annotate_loop(paths, sess, np.zeros((1, 3)), SNAP, ask=ask, out=logs.append)
+    assert [s["id"] for s in an.load_session(paths)["segments"]] == ["S02", "S03"]
+    assert any("đã xoá S01 (MỐC)" in m for m in logs) and any("giữ nguyên" in m for m in logs) and any("không có đoạn" in m for m in logs)
+    assert an.next_id(sess["segments"]) == "S04"                           # id mới không trùng sau khi xoá ở giữa
 
 
 def test_vong_cham_tu_choi_mốc_thứ_hai_va_khong_luu_khi_n(tmp_path):
@@ -403,3 +428,37 @@ def test_main_chan_heldout_va_thieu_can_faro(tmp_path, capsys):
     assert "held-out" in capsys.readouterr().out
     # scene train hợp lệ nhưng root không có data/splits.csv ⇒ lỗi đầu vào, không crash
     assert an.main(["--scene", "arkitscenes/42444738", "--check", "--root", str(tmp_path)]) == 1
+
+
+# ---------------------------------------------------------------------------
+# --visibility: độ nhìn thấy của điểm Faro trong các keyframe
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("rot", ["none", "cw90", "ccw90", "rot180"])
+def test_project_upright_khop_rotate_image_voi_moi_huong_xoay(rot):
+    from pipeline.common.geometry import rotate_intrinsics
+    from pipeline.keyframe.orientation import rotate_image
+
+    w, h, fx, fy, cx, cy = 640, 480, 500.0, 510.0, 320.0, 240.0              # ảnh gốc nằm ngang
+    d = np.array([[0.3, -0.2, 2.0]])                                           # camera OpenCV
+    u_raw, v_raw = int(round(fx * 0.15 + cx)), int(round(fy * -0.1 + cy))
+    img = np.zeros((h, w))
+    img[v_raw, u_raw] = 1.0
+    row, col = np.argwhere(rotate_image(img, rot) == 1.0)[0]                    # vị trí thật sau khi xoay ảnh
+    _, _, fx2, fy2, cx2, cy2 = rotate_intrinsics(w, h, fx, fy, cx, cy, rot)
+    u, v = an.project_upright(d, (fx2, fy2, cx2, cy2), rot)
+    assert (u[0], v[0]) == pytest.approx((col, row), abs=1.0)
+
+
+def test_point_visibility_dem_view_loai_diem_sau_lung_va_diem_bi_che():
+    cams = [{"R": np.eye(3), "c": np.array([x, 0.0, 0.0]), "k": (500.0, 500.0, 240.0, 320.0), "rot": "none"} for x in (-0.3, 0.0, 0.3)]
+    front, behind, hidden = np.array([0.0, 0.0, 3.0]), np.array([0.0, 0.0, -3.0]), np.array([0.0, 0.0, 4.0])
+    blocker = np.array([[0.0 + dx, 0.0 + dy, 3.0] for dx in np.linspace(-0.2, 0.2, 9) for dy in np.linspace(-0.2, 0.2, 9)])
+    pts = np.vstack([front[None], behind[None], hidden[None], blocker])
+    nvis, spread = an.point_visibility(pts, cams, (480, 640), voxel=0.01)
+    assert nvis[0] == 3 and nvis[1] == 0                                       # trước mặt thấy ở cả 3 camera, sau lưng thì không
+    assert nvis[2] == 0                                                        # sau tấm chắn cùng tia: bị che
+    assert 3 < spread[0] < 20                                                  # ba camera cách nhau 0,3 m ở 3 m: góc tia nhỏ nhưng khác 0
+    col = an.visibility_colors(np.array([10, 6, 1]), np.array([40.0, 20.0, 5.0]), None)
+    assert col[0, 1] > col[0, 0] and col[1, 0] > col[1, 2] and col[2].max() < 0.3          # xanh lá, vàng, tối

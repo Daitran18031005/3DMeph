@@ -14,7 +14,7 @@ Cách dùng (từ thư mục gốc repo, env 3d_metric):
     python scripts/annotate_segments.py --scene arkitscenes/42444738 --finalize   # ghi measurements.csv + scale_anchor.json
     python scripts/annotate_segments.py --scene arkitscenes/42444738 --from-json doan.json   # nạp toạ độ không GUI
 
-Luật kiểm (cấu trúc, không phải ngưỡng sai số): đúng 1 mốc, dài 1–2 m, đã xác nhận không nằm trên gương/kính; ≥ 12 đoạn test (12–20 theo ĐC §8.2);
+Luật kiểm (cấu trúc, không phải ngưỡng sai số): đúng 1 mốc, dài 1–2,5 m (ĐC nêu 1–2 m, xem `ANCHOR_RANGE_M`), đã xác nhận không nằm trên gương/kính; ≥ 12 đoạn test (12–20 theo ĐC §8.2);
 id không trùng; hai đầu mút một đoạn khác nhau; đầu mút mốc không trùng hoặc gần (≤ `eval.snap_radius_m`) đầu mút đoạn test.
 
 Mã thoát: 0 ok; 1 lỗi đầu vào (scene held-out, thiếu faro_to_scene.json...); 2 không đạt luật kiểm.
@@ -46,11 +46,16 @@ import numpy as np  # noqa: E402
 
 from pipeline.common import config as cfgmod  # noqa: E402
 from pipeline.common import splits as sp  # noqa: E402
+from pipeline.common.visibility import (  # noqa: E402,F401  (lõi tầm nhìn dùng chung với eval)
+    point_visibility,
+    project_upright,
+)
+from pipeline.export.measure import delete_segment  # noqa: E402
 
 CSV_COLUMNS = ["id", "type", "ground_truth_m", "used_as_anchor", "endpoints/notes"]
 ROLES = ("anchor", "test")
 SEGMENT_TYPES = ("main_dimension", "door_window", "local_distance", "diagonal", "other")   # nhóm gợi ý theo ĐC §8.2 [Suy luận]
-ANCHOR_RANGE_M = (1.0, 2.0)          # ĐC §8.1: mốc 1–2 m
+ANCHOR_RANGE_M = (1.0, 2.5)          # ĐC §8.1 nêu 1–2 m; shortcut: nới tới 2,5 m cho scene dev 42444738 (S06, 05/11), siết lại 2,0 khi có đoạn 1–2 m nhìn đủ view
 TEST_COUNT_RANGE = (12, 20)          # ĐC §8.2: 12–20 đoạn test; < 12 là lỗi (tiêu chí M0b), > 20 chỉ cảnh báo
 SHORT_SEGMENT_WARN_M = 0.2           # đoạn ngắn hơn khó phân biệt với sai số click (cảnh báo, không chặn)
 DEFAULT_DISPLAY_VOXEL = 0.01
@@ -222,8 +227,8 @@ def anchor_json(seg: Dict, f2s_sha: str) -> Dict:
             "note": "L_real đo trên Faro; L_model (click 2D + tam giác hoá bằng camera COLMAP) do stage alignment ở M1 điền"}
 
 
-def finalize(paths: Paths, sess: Dict, snap_radius_m: float, overwrite: bool = False) -> Dict:
-    errors, warns = validate_segments(sess["segments"], snap_radius_m)
+def finalize(paths: Paths, sess: Dict, snap_radius_m: float, overwrite: bool = False, test_min: int = TEST_COUNT_RANGE[0]) -> Dict:
+    errors, warns = validate_segments(sess["segments"], snap_radius_m, test_min=test_min)
     if errors:
         raise AnnotationError("không đạt luật kiểm:\n  - " + "\n  - ".join(errors))
     if not overwrite and (paths.csv.exists() or paths.anchor.exists()):
@@ -307,6 +312,40 @@ def height_colors(z: np.ndarray) -> np.ndarray:
     g = np.clip(1.5 - np.abs(4 * t - 2), 0, 1)
     b = np.clip(1.5 - np.abs(4 * t - 1), 0, 1)
     return np.stack([r, g, b], axis=1)
+
+
+VIS_GOOD = (8, 30.0)     # (số view, góc tia ước lượng °) cho "tốt" [Suy luận, từ chọn mốc S06 và 42445022]
+VIS_MID = (5, 15.0)
+
+
+def load_visibility_cams(keyframes_csv: Path, traj_path: Path) -> Tuple[List[Dict], Tuple[int, int]]:
+    """Camera các keyframe (pose ARKit `.traj`, quy ước OpenCV, ảnh đã xoay đứng) để tính độ nhìn thấy. Bỏ keyframe ngoài khoảng `.traj`.
+    Chỉ để chọn đầu mút (chẩn đoán), không vào pipeline và không dùng suy scale."""
+    traj = adapters.Trajectory.from_file(traj_path)
+    cams: List[Dict] = []
+    size = (0, 0)
+    with open(keyframes_csv, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                t = traj.pose_wc(float(r["frame_ts"]))
+            except ValueError:
+                continue
+            cams.append({"R": t[:3, :3], "c": t[:3, 3], "k": tuple(float(r[q]) for q in ("fx", "fy", "cx", "cy")), "rot": r.get("rot_applied", "none")})
+            size = (int(r["w"]), int(r["h"]))
+    if not cams:
+        raise AnnotationError(f"không có keyframe nào nằm trong khoảng `.traj` ({keyframes_csv})")
+    return cams, size
+
+
+def visibility_colors(nvis: np.ndarray, spread: np.ndarray, rgb: Optional[np.ndarray]) -> np.ndarray:
+    """Tô theo độ nhìn thấy: xanh lá = tốt (VIS_GOOD), vàng = vừa (VIS_MID), tối = kém; giữ một phần màu RGB nếu có."""
+    base = rgb if rgb is not None else np.full((len(nvis), 3), 0.6)
+    good = (nvis >= VIS_GOOD[0]) & (spread >= VIS_GOOD[1])
+    mid = (nvis >= VIS_MID[0]) & (spread >= VIS_MID[1]) & ~good
+    col = base * 0.35
+    col[mid] = 0.5 * base[mid] + 0.5 * np.array([1.0, 0.85, 0.0])
+    col[good] = 0.4 * base[good] + 0.6 * np.array([0.0, 1.0, 0.2])
+    return col
 
 
 def load_display_points(ply: Path, box: Optional[Tuple[np.ndarray, np.ndarray]], voxel: float) -> np.ndarray:
@@ -440,16 +479,21 @@ HELP_TEXT = """\
 def annotate_loop(paths: Paths, sess: Dict, points: np.ndarray, snap_radius_m: float,
                   pick: Callable[[np.ndarray, str], Optional[Tuple[int, int]]] = pick_two_points,
                   ask: Callable[[str], str] = input, out: Callable[[str], None] = print,
-                  display_name: str = SCENE_PLY_NAME) -> None:
-    """Vòng chấm tương tác. `pick` và `ask` có thể thay bằng bản giả để test. Lưu phiên sau mỗi đoạn."""
+                  display_name: str = SCENE_PLY_NAME, vis: Optional[Tuple[np.ndarray, np.ndarray]] = None, test_min: int = TEST_COUNT_RANGE[0]) -> None:
+    """Vòng chấm tương tác. `pick` và `ask` có thể thay bằng bản giả để test. Lưu phiên sau mỗi đoạn.
+    `vis` = (nvis, spread) từ `point_visibility`: in số view và góc tia của hai đầu mút vừa chọn."""
     segs = sess["segments"]
     while True:
         n_a = sum(s["role"] == "anchor" for s in segs)
         n_t = sum(s["role"] == "test" for s in segs)
-        out(f"\n[phiên] {n_a}/1 mốc, {n_t} đoạn test (cần ≥ {TEST_COUNT_RANGE[0]}, nên ≤ {TEST_COUNT_RANGE[1]})")
-        cmd = ask("Enter = chấm đoạn mới · l = liệt kê · u = xoá đoạn cuối · q = dừng: ").strip().lower()
+        out(f"\n[phiên] {n_a}/1 mốc, {n_t} đoạn test (cần ≥ {test_min}, nên ≤ {TEST_COUNT_RANGE[1]})")
+        cmd = ask("Enter = chấm đoạn mới · l = liệt kê · x <id> = xoá đoạn (mốc hoặc test) · u = xoá đoạn cuối · q = dừng: ").strip().lower()
         if cmd == "q":
             return
+        if cmd == "x" or cmd.startswith("x "):
+            if delete_segment(segs, cmd[1:].strip() or ask("  id đoạn cần xoá (vd. S04): "), ask, out):
+                save_session(paths, sess)
+            continue
         if cmd == "l":
             for s in segs:
                 out(f"  {s['id']} {s['role']:<6} {s['type']:<16} {s['length_m']:.4f} m  {s.get('label', '')}")
@@ -471,13 +515,16 @@ def annotate_loop(paths: Paths, sess: Dict, points: np.ndarray, snap_radius_m: f
         a, b = points[ia], points[ib]
         length = segment_length(a, b)
         out(f"  A = {_fmt3(a)}\n  B = {_fmt3(b)}\n  chiều dài = {length:.4f} m")
-        role_in = ask("  Vai trò: t = test, a = mốc scale (1–2 m, đúng 1 đoạn): ").strip().lower()
+        if vis is not None:
+            out(f"  nhìn thấy: A {vis[0][ia]} view (góc ~{vis[1][ia]:.0f}°), B {vis[0][ib]} view (góc ~{vis[1][ib]:.0f}°)"
+                + ("" if min(vis[0][ia], vis[0][ib]) >= VIS_MID[0] else "  [ít view: khó click 2D / tam giác hoá]"))
+        role_in = ask("  Vai trò: t = test, a = mốc scale (1–2,5 m, đúng 1 đoạn): ").strip().lower()
         if role_in not in ("t", "a"):
             out("  [!] chỉ nhận t hoặc a; không lưu.")
             continue
         role = "anchor" if role_in == "a" else "test"
         if role == "anchor" and n_a >= 1:
-            out("  [!] đã có mốc; xoá mốc cũ bằng 'u' hoặc chọn t. Không lưu.")
+            out("  [!] đã có mốc; xoá mốc cũ bằng 'x <id>' hoặc chọn t. Không lưu.")
             continue
         types = "/".join(SEGMENT_TYPES)
         seg_type = ask(f"  Loại ({types}) [Enter = other]: ").strip() or "other"
@@ -527,6 +574,7 @@ def main(argv=None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Chấm 1 mốc scale + các đoạn test trên Faro đã căn")
     ap.add_argument("--scene", required=True, help="arkitscenes/<video_id>")
+    ap.add_argument("--allow-heldout", action="store_true", help="cho phép scene held-out (chấm GT trước lần chạy duy nhất)")
     ap.add_argument("--root", default=str(REPO))
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--view", action="store_true", help="chỉ mở cửa sổ xem point cloud (không chọn)")
@@ -536,15 +584,19 @@ def main(argv=None) -> int:
                       help=f"tạo {RGB_PLY_NAME} (file hiển thị có màu RGB, tách riêng, KHÔNG ghi đè {SCENE_PLY_NAME}); dùng --box/--display-voxel")
     mode.add_argument("--from-json", metavar="FILE", help="nạp các đoạn (toạ độ hệ scene) từ JSON vào phiên, không GUI")
     ap.add_argument("--overwrite", action="store_true", help="cho phép --finalize ghi đè measurements.csv / scale_anchor.json")
+    ap.add_argument("--test-min", type=int, default=TEST_COUNT_RANGE[0],
+                    help=f"số đoạn test tối thiểu (mặc định {TEST_COUNT_RANGE[0]}, ĐC §8.2); M4 hạ xuống 5 cho scene Validation (người dùng đồng ý 09/11)")
     ap.add_argument("--display-voxel", type=float, default=DEFAULT_DISPLAY_VOXEL, help="voxel (m) của điểm hiển thị, ≥ 0,01")
     ap.add_argument("--box", type=float, nargs=6, metavar=("X0", "Y0", "Z0", "X1", "Y1", "Z1"),
                     help="hộp hiển thị (hệ scene); mặc định: hộp bao mesh ARKit ± 0,3 m")
     ap.add_argument("--no-crop", action="store_true", help="hiển thị cả điểm ngoài phòng")
+    ap.add_argument("--visibility", action="store_true",
+                    help="tô màu theo số keyframe nhìn thấy điểm (xanh = tốt) và in số view/góc tia của đầu mút vừa chọn; cần keyframes.csv (stage sfm đã chạy)")
     ap.add_argument("--rgb", action="store_true", help=f"hiển thị bằng {RGB_PLY_NAME} (màu thật) thay vì tô theo độ cao; cần --make-rgb trước")
     args = ap.parse_args(argv)
 
     try:
-        info = faro_align.resolve_scene(Path(args.root), args.scene)
+        info = faro_align.resolve_scene(Path(args.root), args.scene, args.allow_heldout)
     except (sp.HeldoutError, sp.LockError, ValueError, FileNotFoundError) as e:
         print(f"[LỖI] {type(e).__name__}: {e}")
         return 1
@@ -563,12 +615,12 @@ def main(argv=None) -> int:
         if args.check or args.finalize:
             if sess is None:
                 raise AnnotationError("chưa có phiên chấm (annotation_session.json)")
-            errors, warns = validate_segments(sess["segments"], snap)
+            errors, warns = validate_segments(sess["segments"], snap, test_min=args.test_min)
             print_report(sess["segments"], errors, warns)
             if args.finalize:
                 if errors:
                     return 2
-                res = finalize(paths, sess, snap, overwrite=args.overwrite)
+                res = finalize(paths, sess, snap, overwrite=args.overwrite, test_min=args.test_min)
                 print(f"[OK] ghi {paths.csv} ({len(res['rows'])} dòng) và {paths.anchor} (mốc {res['anchor']['id']}, L_real {res['anchor']['L_real']} m)")
                 return 0
             mism = check_outputs_match_session(paths, sess)
@@ -581,7 +633,7 @@ def main(argv=None) -> int:
             new = segments_from_json(Path(args.from_json), sess["segments"], args.display_voxel)
             sess["segments"].extend(new)
             save_session(paths, sess)
-            errors, warns = validate_segments(sess["segments"], snap)
+            errors, warns = validate_segments(sess["segments"], snap, test_min=args.test_min)
             print(f"[OK] nạp {len(new)} đoạn vào {paths.session}")
             print_report(sess["segments"], errors, warns)
             return 2 if errors else 0
@@ -605,6 +657,17 @@ def main(argv=None) -> int:
         else:
             points = load_display_points(paths.ply, box, args.display_voxel)
             print(f"[hiển thị] {len(points):,} điểm (voxel {args.display_voxel * 100:g} cm), tô theo độ cao; hộp {box_txt}")
+        vis = None
+        if args.visibility:
+            kf_csv = paths.gt.parent / "metadata" / "keyframes.csv"
+            if not kf_csv.is_file():
+                raise AnnotationError(f"--visibility cần {kf_csv}: chạy stage keyframe/sfm trước")
+            cams, size = load_visibility_cams(kf_csv, info["raw_dir"] / "lowres_wide.traj")
+            print(f"[nhìn thấy] tính cho {len(points):,} điểm × {len(cams)} keyframe (có thể mất vài phút)")
+            vis = point_visibility(points, cams, size)
+            colors = visibility_colors(vis[0], vis[1], colors)
+            good = (vis[0] >= VIS_GOOD[0]) & (vis[1] >= VIS_GOOD[1])
+            print(f"[nhìn thấy] xanh lá (≥ {VIS_GOOD[0]} view, góc ≥ {VIS_GOOD[1]:g}°): {good.mean() * 100:.1f}% điểm; vàng: kém hơn nhưng ≥ {VIS_MID[0]} view")
         if args.view:
             print(HELP_TEXT)
             view_only(points, f"Faro đã căn: {args.scene}", colors)
@@ -612,10 +675,11 @@ def main(argv=None) -> int:
         sess = sess or new_session(args.scene, f2s_sha, args.display_voxel)
         save_session(paths, sess)
         print(f"[phiên] {paths.session}")
-        print("Quy tắc chấm: 1 mốc 1–2 m dễ thấy, không trên gương/kính; ≥ 12 đoạn test (12–20), đầu mút khác nhau; "
+        print(f"Quy tắc chấm: 1 mốc 1–2,5 m dễ thấy, không trên gương/kính; ≥ {args.test_min} đoạn test (nên ≤ 20), đầu mút khác nhau; "
               "mốc không dùng chung đầu mút với đoạn test. Chọn góc/cạnh rõ nét trên point cloud (sai số click cỡ 1 cm).")
-        annotate_loop(paths, sess, points, snap, pick=lambda pts, title: pick_two_points(pts, title, colors), display_name=display_name)
-        errors, warns = validate_segments(sess["segments"], snap)
+        annotate_loop(paths, sess, points, snap, pick=lambda pts, title: pick_two_points(pts, title, colors), display_name=display_name, vis=vis,
+                      test_min=args.test_min)
+        errors, warns = validate_segments(sess["segments"], snap, test_min=args.test_min)
         print_report(sess["segments"], errors, warns)
         print("Khi đủ: chạy lại với --check rồi --finalize.")
         return 0

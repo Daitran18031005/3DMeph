@@ -9,6 +9,13 @@ __pycache__/
 .ipynb_checkpoints/
 app/unity_app/Library/
 app/unity_app/Temp/
+app/unity_app/Logs/
+app/unity_app/obj/
+app/unity_app/Build/
+app/unity_app/.utmp/
+app/unity_app/UserSettings/
+app/unity_app/*.csproj
+app/unity_app/*.sln
 reports/
 data/scenes/
 .pytest_cache/
@@ -19,3 +26,9 @@ data/scenes/
 *.pth
 *.safetensors
 *.ckpt
+
+data/sweeps/
+
+# Slide báo cáo: file nhị phân nặng (>5 MB), sinh lại bằng docs/slides/build_deck.py
+docs/slides/*.pptx
+docs/slides/img/

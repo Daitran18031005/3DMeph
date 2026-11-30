@@ -37,6 +37,7 @@ from pipeline.common.config import flatten_keys  # noqa: E402
 # Tiền tố khoá cấu hình → README sở hữu (đường dẫn tương đối repo)
 OWNERS = {
     "keyframe": "pipeline/keyframe/README.md",
+    "video": "pipeline/keyframe/README.md",
     "quality": "pipeline/common/README.md",
     "colmap": "pipeline/colmap/README.md",
     "vggt": "pipeline/vggt/README.md",
@@ -45,6 +46,7 @@ OWNERS = {
     "plane": "pipeline/plane_gate/README.md",
     "export": "pipeline/export/README.md",
     "eval": "pipeline/eval/README.md",
+    "measure": "pipeline/export/README.md",
     "loss": "configs/README.md",
     "paths": "configs/README.md",
 }
