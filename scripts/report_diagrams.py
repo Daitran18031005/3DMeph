@@ -294,7 +294,7 @@ def fig_datasets(a: Path, tape: Path, out: Path) -> None:
          [("replica_a.jpg", "ảnh render room_0", "cover"), ("replica_b.jpg", "ảnh render office_0", "cover"), ("replica_gt.png", "mesh chuẩn (tham chiếu)", "contain")],
          [("Dev: hotel_0, frl_apartment_0", "chọn cấu hình bộ dò mặt phẳng mở rộng"),
           ("Test: 8 scene (room_0–2, office_0–4)", "Bảng 4.11, 4.14–4.16")]),
-        ("SMI-3D (tự thu)", "10 video điện thoại ở 5 không gian, hai đợt quay", GREEN,
+        ("SMI-3D (tự thu)", "10 video điện thoại, hai đợt quay", GREEN,
          [("self_a.jpg", "phòng ngủ", "cover"), ("self_b.jpg", "bếp", "cover"), (str(tape), "thước dây tham chiếu", "cover")],
          [("8 video đo được (4152 bị từ chối, 4207 SfM sai)", "Bảng 4.7, 4.8, 4.13"),
           ("Mỗi video: 1 đoạn mốc đổi mét, còn lại để chấm", "53 / 72 đoạn kiểm tra đo được")]),
