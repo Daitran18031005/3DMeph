@@ -43,7 +43,8 @@ public class AppMain : MonoBehaviour
         StartCoroutine(PreviewFromArgs());
     }
 
-    /// Chỉ để chụp ảnh giao diện trên PC: `-preview-glb <file>` mở thẳng màn hình xem; `-shot <file.png>` chụp sau 3 s rồi thoát.
+    /// Chỉ để chụp ảnh giao diện trên PC: `-preview-glb <file>` mở thẳng màn hình xem; `-shot <file.png>` chụp sau 3 s rồi thoát;
+    /// `-preview-view <yaw,pitch,keep[,zoom]>` đặt góc nhìn, cắt phần cao hơn `keep` × chiều cao, lùi camera `zoom` lần.
     IEnumerator PreviewFromArgs()
     {
         var args = System.Environment.GetCommandLineArgs();
@@ -53,6 +54,12 @@ public class AppMain : MonoBehaviour
         {
             ShowViewer();
             status.text = viewer.Load(File.ReadAllBytes(glb)) ? "Kéo để xoay · chụm để zoom · bấm Đo khoảng cách" : "Không đọc được model.glb";
+            var view = Arg("-preview-view")?.Split(',');
+            if (view != null)
+            {
+                var n = System.Array.ConvertAll(view, s => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture));
+                viewer.PreviewView(n[0], n[1], n[2], n.Length > 3 ? n[3] : 1f);
+            }
         }
         if (shot == null) yield break;
         yield return new WaitForSeconds(1f);

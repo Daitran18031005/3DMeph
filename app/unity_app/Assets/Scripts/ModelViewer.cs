@@ -25,6 +25,7 @@ public class ModelViewer : MonoBehaviour
         Mesh[] meshes;
         try { meshes = GlbLoader.Load(glb); } catch (System.Exception e) { Debug.LogError(e); return false; }
         if (meshes.Length == 0) return false;
+        Physics.queriesHitBackfaces = true;   // tường nhìn từ mặt sau vẫn phải chặn tia, nếu không điểm đo rơi ra sau bề mặt đang thấy
         root = new GameObject("Model");
         var bounds = meshes[0].bounds;
         foreach (var mesh in meshes)
@@ -40,6 +41,32 @@ public class ModelViewer : MonoBehaviour
         dist = Mathf.Max(bounds.extents.magnitude * 1.6f, 1f);
         UpdateCamera();
         return true;
+    }
+
+    /// Chỉ cho ảnh chụp trên PC: đặt góc nhìn và (keep < 1) bỏ tam giác cao hơn `keep` × chiều cao (phân vị 1–99%) để thấy trong phòng.
+    public void PreviewView(float yawDeg, float pitchDeg, float keep, float zoomOut = 1f)
+    {
+        yaw = yawDeg;
+        pitch = pitchDeg;
+        dist *= zoomOut;
+        if (root && keep < 1f)
+            foreach (var f in root.GetComponentsInChildren<MeshFilter>())
+            {
+                var mesh = f.sharedMesh;
+                var v = mesh.vertices;
+                var ys = System.Array.ConvertAll(v, p => p.y);
+                System.Array.Sort(ys);
+                float lo = ys[ys.Length / 100], top = lo + keep * (ys[ys.Length - 1 - ys.Length / 100] - lo);
+                var t = mesh.triangles;
+                var kept = new System.Collections.Generic.List<int>(t.Length);
+                for (int i = 0; i < t.Length; i += 3)
+                    if (v[t[i]].y + v[t[i + 1]].y + v[t[i + 2]].y <= 3f * top) { kept.Add(t[i]); kept.Add(t[i + 1]); kept.Add(t[i + 2]); }
+                mesh.triangles = kept.ToArray();
+                var col = f.GetComponent<MeshCollider>();
+                col.sharedMesh = null;
+                col.sharedMesh = mesh;
+            }
+        UpdateCamera();
     }
 
     public void Clear()
@@ -90,14 +117,14 @@ public class ModelViewer : MonoBehaviour
         markers[i] = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         Destroy(markers[i].GetComponent<Collider>());
         markers[i].transform.position = hit.point;
-        markers[i].transform.localScale = Vector3.one * 0.06f;
+        markers[i].transform.localScale = Vector3.one * Mathf.Max(0.06f, dist * 0.028f);   // phóng theo khoảng cách nhìn để luôn thấy
         markers[i].GetComponent<Renderer>().sharedMaterial = markerMaterial;
         if (i == 1)
         {
             line = new GameObject("Line").AddComponent<LineRenderer>();
             line.positionCount = 2;
             line.SetPositions(new[] { pts[0].Value, pts[1].Value });
-            line.widthMultiplier = 0.02f;
+            line.widthMultiplier = Mathf.Max(0.02f, dist * 0.007f);
             line.material = markerMaterial;
             Result = $"Khoảng cách: {Vector3.Distance(pts[0].Value, pts[1].Value) * 100f:0.0} cm";
         }

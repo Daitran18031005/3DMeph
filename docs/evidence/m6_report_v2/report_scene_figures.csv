@@ -1,0 +1,4 @@
+scene,sfm_images,sfm_points,mvs_points,b1_points,gate_pct,dist_to,dist_median_cm,dist_p90_cm,B0_median_cm,B1_median_cm,B3_median_cm,proposed_median_cm
+arkitscenes/45662981,80,11082,998375,804446,1.48,ground_truth,4.07,9.47,3.95,14.44,4.05,4.07
+replica/room_0,80,17412,575914,1010395,10.37,ground_truth,1.09,3.85,0.96,1.43,1.1,1.09
+self_collected/smi_a_4169,80,20679,902593,,0.02,MVS_B0,1.08,3.11,,,,
