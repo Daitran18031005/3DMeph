@@ -1,0 +1,88 @@
+﻿{'scene': 'replica/room_0', 'gt_kept_now': 0.446, 'gt_kept_no_far': 0.66, 'model_gt10_now': 0.193, 'model_gt10_full': 0.021, 'model_gt10_no_far': 0.029, 'penalized_frac': 0.15, 'why_too_far': 0.908, 'why_image_edge': 0.071, 'why_occluded_or_outside': 0.02}
+  B0: Acc 19.43→8.06  Chamfer 11.13→5.76  F 0.701→0.796
+  B1: Acc 11.55→3.07  Chamfer 6.52→2.36  F 0.842→0.933
+  B3: Acc 14.69→3.50  Chamfer 8.42→2.94  F 0.771→0.893
+  proposed: Acc 14.73→3.53  Chamfer 8.45→2.97  F 0.770→0.891
+  abl_gate: Acc 15.99→4.62  Chamfer 11.19→5.16  F 0.597→0.712
+  refined_struct: Acc 14.29→3.64  Chamfer 8.25→3.05  F 0.771→0.885
+  refined_all: Acc 14.62→3.61  Chamfer 8.40→3.02  F 0.769→0.888
+{'scene': 'replica/room_1', 'gt_kept_now': 0.601, 'gt_kept_no_far': 0.666, 'model_gt10_now': 0.038, 'model_gt10_full': 0.013, 'model_gt10_no_far': 0.016, 'penalized_frac': 0.017, 'why_too_far': 0.47, 'why_image_edge': 0.363, 'why_occluded_or_outside': 0.167}
+  B0: Acc 6.42→5.84  Chamfer 5.02→4.72  F 0.780→0.799
+  B1: Acc 5.02→4.71  Chamfer 3.80→3.67  F 0.744→0.753
+  B3: Acc 3.78→3.24  Chamfer 3.72→3.45  F 0.799→0.819
+  proposed: Acc 3.76→3.22  Chamfer 3.70→3.43  F 0.800→0.820
+  abl_gate: Acc 5.86→5.23  Chamfer 6.52→5.98  F 0.665→0.691
+  refined_struct: Acc 3.68→3.12  Chamfer 3.70→3.42  F 0.802→0.822
+  refined_all: Acc 3.75→3.20  Chamfer 3.76→3.48  F 0.796→0.818
+{'scene': 'replica/room_2', 'gt_kept_now': 0.648, 'gt_kept_no_far': 0.677, 'model_gt10_now': 0.14, 'model_gt10_full': 0.136, 'model_gt10_no_far': 0.136, 'penalized_frac': 0.004, 'why_too_far': 0.672, 'why_image_edge': 0.172, 'why_occluded_or_outside': 0.156}
+  B0: Acc 5.84→5.62  Chamfer 5.11→5.01  F 0.792→0.798
+  B3: Acc 7.43→7.32  Chamfer 5.42→5.40  F 0.677→0.680
+  proposed: Acc 7.42→7.32  Chamfer 5.42→5.40  F 0.677→0.680
+  abl_gate: Acc 10.95→10.81  Chamfer 13.37→13.51  F 0.488→0.491
+  refined_struct: Acc 7.49→7.39  Chamfer 5.48→5.46  F 0.676→0.679
+  refined_all: Acc 7.56→7.46  Chamfer 5.51→5.49  F 0.674→0.677
+{'scene': 'replica/office_0', 'gt_kept_now': 0.675, 'gt_kept_no_far': 0.675, 'model_gt10_now': 0.021, 'model_gt10_full': 0.02, 'model_gt10_no_far': 0.021, 'penalized_frac': 0.001, 'why_too_far': 0.0, 'why_image_edge': 0.045, 'why_occluded_or_outside': 0.955}
+  B0: Acc 2.45→2.45  Chamfer 2.38→2.38  F 0.918→0.918
+  B3: Acc 2.87→2.87  Chamfer 2.65→2.65  F 0.905→0.905
+  proposed: Acc 2.87→2.87  Chamfer 2.66→2.66  F 0.905→0.905
+  abl_gate: Acc 4.23→4.27  Chamfer 4.68→4.74  F 0.747→0.747
+  refined_struct: Acc 2.88→2.88  Chamfer 2.67→2.67  F 0.903→0.903
+  refined_all: Acc 2.90→2.90  Chamfer 2.70→2.70  F 0.905→0.905
+{'scene': 'replica/office_1', 'gt_kept_now': 0.644, 'gt_kept_no_far': 0.644, 'model_gt10_now': 0.008, 'model_gt10_full': 0.007, 'model_gt10_no_far': 0.008, 'penalized_frac': 0.001, 'why_too_far': 0.0, 'why_image_edge': 0.0, 'why_occluded_or_outside': 1.0}
+  B0: Acc 2.49→2.49  Chamfer 3.47→3.47  F 0.891→0.891
+  B1: Acc 3.55→3.55  Chamfer 2.75→2.75  F 0.839→0.839
+  B3: Acc 2.30→2.30  Chamfer 3.54→3.54  F 0.881→0.881
+  proposed: Acc 2.29→2.29  Chamfer 3.54→3.54  F 0.882→0.882
+  abl_gate: Acc 4.96→4.96  Chamfer 8.16→8.16  F 0.612→0.612
+  refined_struct: Acc 2.25→2.25  Chamfer 3.53→3.53  F 0.882→0.882
+  refined_all: Acc 2.27→2.27  Chamfer 3.55→3.55  F 0.882→0.882
+{'scene': 'replica/office_2', 'gt_kept_now': 0.433, 'gt_kept_no_far': 0.661, 'model_gt10_now': 0.213, 'model_gt10_full': 0.051, 'model_gt10_no_far': 0.062, 'penalized_frac': 0.123, 'why_too_far': 0.854, 'why_image_edge': 0.096, 'why_occluded_or_outside': 0.05}
+  B0: Acc 28.43→12.21  Chamfer 15.57→7.87  F 0.683→0.772
+  B1: Acc 16.74→5.70  Chamfer 9.45→4.42  F 0.704→0.747
+  B3: Acc 19.37→4.51  Chamfer 10.91→3.75  F 0.722→0.816
+  proposed: Acc 19.49→4.52  Chamfer 10.97→3.75  F 0.720→0.815
+  abl_gate: Acc 20.51→5.21  Chamfer 13.70→5.74  F 0.575→0.670
+  refined_struct: Acc 18.81→4.49  Chamfer 10.66→3.78  F 0.729→0.815
+  refined_all: Acc 19.27→4.47  Chamfer 10.86→3.75  F 0.720→0.809
+{'scene': 'replica/office_3', 'gt_kept_now': 0.326, 'gt_kept_no_far': 0.668, 'model_gt10_now': 0.268, 'model_gt10_full': 0.026, 'model_gt10_no_far': 0.039, 'penalized_frac': 0.222, 'why_too_far': 0.884, 'why_image_edge': 0.066, 'why_occluded_or_outside': 0.05}
+  B0: Acc 32.70→6.24  Chamfer 20.00→6.47  F 0.599→0.758
+  B1: Acc 28.23→3.78  Chamfer 15.04→2.97  F 0.696→0.869
+  B3: Acc 30.66→3.78  Chamfer 17.71→4.25  F 0.654→0.845
+  proposed: Acc 30.71→3.78  Chamfer 17.73→4.24  F 0.654→0.845
+  abl_gate: Acc 34.62→5.73  Chamfer 23.15→8.40  F 0.440→0.630
+  refined_struct: Acc 30.42→3.81  Chamfer 17.58→4.28  F 0.662→0.845
+  refined_all: Acc 30.66→3.83  Chamfer 17.70→4.29  F 0.655→0.846
+{'scene': 'replica/office_4', 'gt_kept_now': 0.606, 'gt_kept_no_far': 0.686, 'model_gt10_now': 0.066, 'model_gt10_full': 0.02, 'model_gt10_no_far': 0.024, 'penalized_frac': 0.043, 'why_too_far': 0.656, 'why_image_edge': 0.267, 'why_occluded_or_outside': 0.076}
+  B0: Acc 14.40→13.57  Chamfer 9.41→9.05  F 0.753→0.773
+  B3: Acc 4.14→3.20  Chamfer 3.70→3.20  F 0.843→0.880
+  proposed: Acc 4.13→3.20  Chamfer 3.70→3.20  F 0.843→0.880
+  abl_gate: Acc 4.61→3.62  Chamfer 5.54→4.82  F 0.736→0.784
+  refined_struct: Acc 4.13→3.20  Chamfer 3.72→3.22  F 0.847→0.883
+  refined_all: Acc 4.14→3.18  Chamfer 3.71→3.20  F 0.846→0.883
+{'scene': 'arkitscenes/42445022', 'gt_kept_now': 0.659, 'gt_kept_no_far': 0.704, 'model_gt10_now': 0.071, 'model_gt10_full': 0.068, 'model_gt10_no_far': 0.071, 'penalized_frac': 0.001, 'why_too_far': 0.0, 'why_image_edge': 0.0, 'why_occluded_or_outside': 1.0}
+  B0: Acc 6.82→6.75  Chamfer 14.75→18.59  F 0.523→0.501
+  B1: Acc 14.92→14.91  Chamfer 25.86→34.01  F 0.302→0.292
+  B3: Acc 4.68→4.70  Chamfer 16.49→23.31  F 0.614→0.588
+  proposed: Acc 4.68→4.69  Chamfer 16.49→23.31  F 0.614→0.588
+{'scene': 'arkitscenes/42897566', 'gt_kept_now': 0.717, 'gt_kept_no_far': 0.727, 'model_gt10_now': 0.13, 'model_gt10_full': 0.13, 'model_gt10_no_far': 0.13, 'penalized_frac': 0.0, 'why_too_far': 0.0, 'why_image_edge': 0.0, 'why_occluded_or_outside': 1.0}
+  B0: Acc 4.90→4.92  Chamfer 17.26→18.74  F 0.542→0.532
+  B1: Acc 5.69→5.71  Chamfer 8.36→9.55  F 0.565→0.553
+  B3: Acc 5.20→5.20  Chamfer 17.06→18.09  F 0.504→0.495
+  proposed: Acc 5.19→5.20  Chamfer 17.07→18.09  F 0.504→0.495
+{'scene': 'arkitscenes/42897599', 'gt_kept_now': 0.624, 'gt_kept_no_far': 0.717, 'model_gt10_now': 0.168, 'model_gt10_full': 0.152, 'model_gt10_no_far': 0.168, 'penalized_frac': 0.003, 'why_too_far': 0.034, 'why_image_edge': 0.0, 'why_occluded_or_outside': 0.966}
+  B0: Acc 3.54→3.50  Chamfer 28.42→49.23  F 0.275→0.244
+  B3: Acc 6.86→6.82  Chamfer 27.25→48.14  F 0.271→0.243
+  proposed: Acc 6.86→6.82  Chamfer 27.25→48.15  F 0.271→0.242
+{'scene': 'arkitscenes/42898849', 'gt_kept_now': 0.543, 'gt_kept_no_far': 0.663, 'model_gt10_now': 0.271, 'model_gt10_full': 0.259, 'model_gt10_no_far': 0.269, 'penalized_frac': 0.004, 'why_too_far': 0.09, 'why_image_edge': 0.0, 'why_occluded_or_outside': 0.91}
+  B0: Acc 27.85→9.39  Chamfer 26.57→30.49  F 0.516→0.451
+  B3: Acc 8.88→8.82  Chamfer 14.76→47.59  F 0.430→0.383
+  proposed: Acc 8.88→8.82  Chamfer 14.76→47.59  F 0.430→0.383
+{'scene': 'arkitscenes/45662981', 'gt_kept_now': 0.647, 'gt_kept_no_far': 0.722, 'model_gt10_now': 0.091, 'model_gt10_full': 0.089, 'model_gt10_no_far': 0.091, 'penalized_frac': 0.0, 'why_too_far': 0.024, 'why_image_edge': 0.0, 'why_occluded_or_outside': 0.976}
+  B0: Acc 5.95→5.93  Chamfer 15.15→50.09  F 0.571→0.522
+  B1: Acc 18.98→19.02  Chamfer 17.52→59.68  F 0.311→0.291
+  B3: Acc 4.87→4.85  Chamfer 14.43→54.44  F 0.612→0.563
+  proposed: Acc 4.87→4.85  Chamfer 14.43→54.44  F 0.612→0.563
+{'scene': 'arkitscenes/43828368', 'gt_kept_now': 0.644, 'gt_kept_no_far': 0.733, 'model_gt10_now': 0.151, 'model_gt10_full': 0.15, 'model_gt10_no_far': 0.151, 'penalized_frac': 0.0, 'why_too_far': 0.0, 'why_image_edge': 0.0, 'why_occluded_or_outside': 1.0}
+{'scene': 'arkitscenes/47331622', 'gt_kept_now': 0.244, 'gt_kept_no_far': 0.244, 'model_gt10_now': 0.865, 'model_gt10_full': 0.862, 'model_gt10_no_far': 0.865, 'penalized_frac': 0.002, 'why_too_far': 0.0, 'why_image_edge': 0.0, 'why_occluded_or_outside': 1.0}
+{'scene': 'arkitscenes/47332312', 'gt_kept_now': 0.747, 'gt_kept_no_far': 0.786, 'model_gt10_now': 0.242, 'model_gt10_full': 0.241, 'model_gt10_no_far': 0.242, 'penalized_frac': 0.0}
+{'scene': 'arkitscenes/47332795', 'gt_kept_now': 0.399, 'gt_kept_no_far': 0.4, 'model_gt10_now': 0.005, 'model_gt10_full': 0.005, 'model_gt10_no_far': 0.005, 'penalized_frac': 0.0}

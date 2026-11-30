@@ -1,0 +1,49 @@
+﻿smi_a_4127 xong
+smi_a_4153 xong
+smi_a_4169 xong
+smi_a_4196 xong
+smi_a_4188 xong
+smi_a_4201 xong
+smi_a_4206 xong
+smi_c_4205 xong
+smi_a_4127: B1 lỗi E_MISSING_INPUT: chunk 6→7: chỉ 0 cặp điểm ở ảnh gối (c_model ≥ 0.5); không nối được
+smi_a_4153: B1 lỗi E_MISSING_INPUT: chunk 2→3: chỉ 32 cặp điểm ở ảnh gối (c_model ≥ 0.5); không nối được
+smi_a_4169: B1 lỗi E_MISSING_INPUT: chunk 2→3: chỉ 33 cặp điểm ở ảnh gối (c_model ≥ 0.5); không nối được
+smi_a_4196: B1 lỗi E_MISSING_INPUT: chunk 5→6: chỉ 0 cặp điểm ở ảnh gối (c_model ≥ 0.5); không nối được
+smi_a_4188: B1 lỗi E_MISSING_INPUT: D:\Nghien_Cuu\3D_Metric\3DMeph\data\scenes\self_collected\smi_a_4188\ground_truth\scale_anchor.json không có observations_2d (click 2D của mốc): B1 cần để đo mốc trong hệ VGGT
+smi_a_4201: B1 lỗi E_MISSING_INPUT: chunk 4→5: chỉ 0 cặp điểm ở ảnh gối (c_model ≥ 0.5); không nối được
+smi_a_4206: B1 lỗi E_MISSING_INPUT: chunk 0→1: chỉ 0 cặp điểm ở ảnh gối (c_model ≥ 0.5); không nối được
+smi_c_4205: B1 lỗi E_MISSING_INPUT: chunk 0→1: chỉ 0 cặp điểm ở ảnh gối (c_model ≥ 0.5); không nối được
+== bán kính 2.0 cm (tổng 72 đoạn test)
+   B0        25/72  MAE 2.21  median 1.91  <5cm 23/25
+   B3        53/72  MAE 2.57  median 2.33  <5cm 46/53
+   proposed  53/72  MAE 2.57  median 2.33  <5cm 46/53
+ đoạn chung ('B0', 'B3', 'proposed'): 25 đoạn, video ['smi_a_4127', 'smi_a_4153', 'smi_a_4169', 'smi_a_4188', 'smi_a_4196', 'smi_a_4201']
+   B0        25/25  MAE 2.21  median 1.91  <5cm 23/25
+   B3        25/25  MAE 2.25  median 1.98  <5cm 23/25
+   proposed  25/25  MAE 2.25  median 1.98  <5cm 23/25
+   smi_a_4127 chung 3: B0 1.72/1.44 | B3 1.29/1.36 | proposed 1.29/1.36
+   smi_a_4153 chung 2: B0 3.44/3.44 | B3 3.87/3.87 | proposed 3.87/3.87
+   smi_a_4169 chung 8: B0 2.89/2.98 | B3 3.14/3.07 | proposed 3.14/3.07
+   smi_a_4188 chung 2: B0 1.03/1.03 | B3 1.07/1.07 | proposed 1.07/1.07
+   smi_a_4196 chung 6: B0 1.30/1.27 | B3 0.73/0.63 | proposed 0.73/0.63
+   smi_a_4201 chung 4: B0 2.58/2.68 | B3 3.26/3.20 | proposed 3.26/3.20
+   smi_a_4206 chung 0: B0 - | B3 - | proposed -
+   smi_c_4205 chung 0: B0 - | B3 - | proposed -
+== bán kính 5.0 cm (tổng 72 đoạn test)
+   B0        44/72  MAE 2.57  median 2.03  <5cm 38/44
+   B3        53/72  MAE 2.57  median 2.33  <5cm 46/53
+   proposed  53/72  MAE 2.57  median 2.33  <5cm 46/53
+ đoạn chung ('B0', 'B3', 'proposed'): 44 đoạn, video ['smi_a_4127', 'smi_a_4153', 'smi_a_4169', 'smi_a_4188', 'smi_a_4196', 'smi_a_4201', 'smi_a_4206', 'smi_c_4205']
+   B0        44/44  MAE 2.57  median 2.03  <5cm 38/44
+   B3        44/44  MAE 2.61  median 2.38  <5cm 38/44
+   proposed  44/44  MAE 2.61  median 2.38  <5cm 38/44
+   smi_a_4127 chung 4: B0 2.47/1.91 | B3 2.64/1.47 | proposed 2.64/1.47
+   smi_a_4153 chung 2: B0 3.44/3.44 | B3 3.87/3.87 | proposed 3.87/3.87
+   smi_a_4169 chung 12: B0 2.93/2.98 | B3 3.33/3.13 | proposed 3.33/3.13
+   smi_a_4188 chung 3: B0 3.31/1.08 | B3 1.37/1.97 | proposed 1.37/1.97
+   smi_a_4196 chung 7: B0 1.23/0.93 | B3 0.71/0.60 | proposed 0.71/0.60
+   smi_a_4201 chung 7: B0 2.05/2.11 | B3 3.08/3.34 | proposed 3.08/3.34
+   smi_a_4206 chung 7: B0 3.16/4.16 | B3 2.62/2.33 | proposed 2.62/2.33
+   smi_c_4205 chung 2: B0 3.08/3.08 | B3 3.87/3.87 | proposed 3.87/3.87
+ghi D:\Nghien_Cuu\3D_Metric\3DMeph\outputs\eval_results\selfcollected_variants.csv

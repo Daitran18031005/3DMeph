@@ -1,0 +1,61 @@
+﻿room_0: xong
+room_1: xong
+room_2: xong
+office_0: xong
+office_1: xong
+office_2: xong
+office_3: xong
+office_4: xong
+== trung bình 8 scene
+wall            B3              scene 8 | P2P 2.387 (8 sc) | Acc 15.890 Comp 4.604 F5 0.6861
+wall            proposed        scene 8 | P2P 2.383 (8 sc) | Acc 15.895 Comp 4.604 F5 0.6864
+wall            refined_struct  scene 8 | P2P 2.288 (8 sc) | Acc 16.127 Comp 4.635 F5 0.6857
+wall            refined_all     scene 8 | P2P 2.296 (8 sc) | Acc 15.990 Comp 4.614 F5 0.6880
+wall            abl_gate        scene 8 | P2P 2.576 (8 sc) | Acc 16.853 Comp 8.042 F5 0.6337
+floor           B3              scene 8 | P2P 1.347 (7 sc) | Acc 7.212 Comp 2.107 F5 0.8769
+floor           proposed        scene 8 | P2P 1.301 (7 sc) | Acc 7.232 Comp 2.081 F5 0.8773
+floor           refined_struct  scene 8 | P2P 1.258 (7 sc) | Acc 7.044 Comp 2.099 F5 0.8770
+floor           refined_all     scene 8 | P2P 1.225 (7 sc) | Acc 7.269 Comp 2.108 F5 0.8770
+floor           abl_gate        scene 8 | P2P 1.502 (7 sc) | Acc 7.766 Comp 2.465 F5 0.8447
+ceiling         B3              scene 5 | P2P 1.941 (5 sc) | Acc nan Comp nan F5 nan
+ceiling         proposed        scene 5 | P2P 1.974 (5 sc) | Acc nan Comp nan F5 nan
+ceiling         refined_struct  scene 5 | P2P 1.955 (5 sc) | Acc nan Comp nan F5 nan
+ceiling         refined_all     scene 5 | P2P 1.967 (5 sc) | Acc nan Comp nan F5 nan
+ceiling         abl_gate        scene 5 | P2P 1.867 (5 sc) | Acc nan Comp nan F5 nan
+opening_column  B3              scene 8 | P2P 3.101 (7 sc) | Acc 15.506 Comp 2.882 F5 0.6541
+opening_column  proposed        scene 8 | P2P 3.152 (7 sc) | Acc 15.527 Comp 2.893 F5 0.6540
+opening_column  refined_struct  scene 8 | P2P 3.116 (7 sc) | Acc 15.808 Comp 3.058 F5 0.6470
+opening_column  refined_all     scene 8 | P2P 3.099 (7 sc) | Acc 15.766 Comp 3.024 F5 0.6507
+opening_column  abl_gate        scene 8 | P2P 3.417 (7 sc) | Acc 16.718 Comp 8.157 F5 0.5901
+object          B3              scene 8 | P2P 2.179 (8 sc) | Acc 6.709 Comp 2.244 F5 0.8605
+object          proposed        scene 8 | P2P 2.174 (8 sc) | Acc 6.720 Comp 2.247 F5 0.8603
+object          refined_struct  scene 8 | P2P 2.155 (8 sc) | Acc 6.620 Comp 2.251 F5 0.8600
+object          refined_all     scene 8 | P2P 2.142 (8 sc) | Acc 6.696 Comp 2.293 F5 0.8554
+object          abl_gate        scene 8 | P2P 3.249 (8 sc) | Acc 11.113 Comp 11.663 F5 0.4737
+== trung bình 4 scene
+wall            B3              scene 4 | P2P 2.267 (4 sc) | Acc 19.596 Comp 5.499 F5 0.6772
+wall            proposed        scene 4 | P2P 2.263 (4 sc) | Acc 19.595 Comp 5.497 F5 0.6776
+wall            refined_struct  scene 4 | P2P 2.170 (4 sc) | Acc 19.883 Comp 5.520 F5 0.6781
+wall            refined_all     scene 4 | P2P 2.172 (4 sc) | Acc 19.726 Comp 5.502 F5 0.6805
+wall            abl_gate        scene 4 | P2P 2.305 (4 sc) | Acc 19.851 Comp 5.823 F5 0.6842
+floor           B3              scene 4 | P2P 1.253 (3 sc) | Acc 9.257 Comp 1.989 F5 0.8525
+floor           proposed        scene 4 | P2P 1.214 (3 sc) | Acc 9.269 Comp 1.982 F5 0.8538
+floor           refined_struct  scene 4 | P2P 1.112 (3 sc) | Acc 9.193 Comp 1.986 F5 0.8514
+floor           refined_all     scene 4 | P2P 1.100 (3 sc) | Acc 9.475 Comp 2.066 F5 0.8520
+floor           abl_gate        scene 4 | P2P 1.253 (3 sc) | Acc 9.462 Comp 2.126 F5 0.8480
+ceiling         B3              scene 3 | P2P 2.014 (3 sc) | Acc nan Comp nan F5 nan
+ceiling         proposed        scene 3 | P2P 2.064 (3 sc) | Acc nan Comp nan F5 nan
+ceiling         refined_struct  scene 3 | P2P 2.055 (3 sc) | Acc nan Comp nan F5 nan
+ceiling         refined_all     scene 3 | P2P 2.072 (3 sc) | Acc nan Comp nan F5 nan
+ceiling         abl_gate        scene 3 | P2P 2.051 (3 sc) | Acc nan Comp nan F5 nan
+opening_column  B3              scene 4 | P2P 2.901 (4 sc) | Acc 24.179 Comp 3.027 F5 0.6034
+opening_column  proposed        scene 4 | P2P 2.990 (4 sc) | Acc 24.231 Comp 3.051 F5 0.6022
+opening_column  refined_struct  scene 4 | P2P 2.854 (4 sc) | Acc 24.792 Comp 3.192 F5 0.5942
+opening_column  refined_all     scene 4 | P2P 2.886 (4 sc) | Acc 24.636 Comp 3.168 F5 0.5952
+opening_column  abl_gate        scene 4 | P2P 3.598 (4 sc) | Acc 24.854 Comp 5.912 F5 0.5471
+object          B3              scene 4 | P2P 2.119 (4 sc) | Acc 8.216 Comp 2.177 F5 0.8669
+object          proposed        scene 4 | P2P 2.111 (4 sc) | Acc 8.230 Comp 2.183 F5 0.8665
+object          refined_struct  scene 4 | P2P 2.091 (4 sc) | Acc 8.053 Comp 2.177 F5 0.8662
+object          refined_all     scene 4 | P2P 2.059 (4 sc) | Acc 8.121 Comp 2.237 F5 0.8623
+object          abl_gate        scene 4 | P2P 3.490 (4 sc) | Acc 13.223 Comp 10.954 F5 0.4945
+ghi D:\Nghien_Cuu\3D_Metric\3DMeph\outputs\eval_results\replica_class_errors.csv
