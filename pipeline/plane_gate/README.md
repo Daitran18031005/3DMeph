@@ -1,6 +1,6 @@
 # pipeline/plane_gate/
 
-Trạng thái (M1d): có `gate.py` (cổng, chiếu, ép phẳng cho ablation, góc; test bảng P1–P7 của đề cương) và `stage.py` (stage `gate`: hướng lên từ camera,
+Gồm `gate.py` (cổng, chiếu, ép phẳng cho ablation, góc; test bảng P1–P7 của đề cương) và `stage.py` (stage `gate`: hướng lên từ camera,
 RANSAC tuần tự tìm mặt phẳng, nhãn sàn/trần/tường, cổng (24), chiếu (25), ghi file), có test tổng hợp. Đã chạy thật trên 42444738 (số đo ở `WORKING_LOG.md`).
 
 ## Vai trò
@@ -98,7 +98,3 @@ python -m pipeline.run --scene arkitscenes/42444738 --from-stage gate --to-stage
 - Dùng khoảng cách có dấu trong cổng: cổng dùng `r_k` (trị tuyệt đối); bước chiếu mới dùng `nᵀP + d` có dấu.
 - Nhầm `plane.alpha` (25) với `loss.alpha_r` (29): hai hệ số khác nhau.
 - Hướng "lên" sai (không xoay ảnh theo `sky_direction` trước): nhãn sàn/trần/tường đảo lộn.
-
-## Người phụ trách
-
-@username3 (theo `.github/CODEOWNERS`).

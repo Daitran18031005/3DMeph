@@ -1,8 +1,8 @@
 # pipeline/alignment/
 
-Trạng thái (M1c): có `ransac.py` (RANSAC + Umeyama, đổi mét), `anchor.py` (tam giác hoá DLT từng đầu mút mốc độc lập từ click 2D, mỗi đầu mút ≥ 2 ảnh, không cần chung một ảnh) và `stage.py`
+Gồm `ransac.py` (RANSAC + Umeyama, đổi mét), `anchor.py` (tam giác hoá DLT từng đầu mút mốc độc lập từ click 2D, mỗi đầu mút ≥ 2 ảnh, không cần chung một ảnh) và `stage.py`
 (stage `align`: Sim(3) từng chunk theo hai phương pháp `align.method`, `scale.json`, B0 mét). **Mặc định `orientation_depth` là LỆCH so với ĐC §15.1** (căn tâm camera), xem Tham số và Công thức, cộng `scripts/click_anchor_2d.py` (cửa sổ OpenCV để click mốc). Stage chỉ chạy khi
-`scale_anchor.json` đã có `L_model` (do `click_anchor_2d.py` điền); `align.ransac.max_error_ratio` đang là 1,5, giá trị TẠM cho M1.
+`scale_anchor.json` đã có `L_model` (do `click_anchor_2d.py` điền).
 
 ## Vai trò
 
@@ -70,7 +70,3 @@ python -m pipeline.run --scene arkitscenes/42444738 --from-stage align --to-stag
 - Quên đảo pose ARKit (world→camera) thành camera→world: tâm camera nằm ngoài phòng (ĐC §10.2).
 - Mỗi chunk VGGT có gốc riêng nên **căn từng chunk**, không dùng một Sim(3) cho cả scene.
 - Đề cương §7.1 nói ảnh gối "căn hai chunk" còn §15.1 căn VGGT→COLMAP; nhóm theo §15.1, ảnh gối chỉ để kiểm tra nhất quán.
-
-## Người phụ trách
-
-@username1 (theo `.github/CODEOWNERS`).

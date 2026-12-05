@@ -9,7 +9,7 @@ Cách chạy (trong env 3d_metric, từ thư mục gốc repo):
 Kiểm tra:
   1. Khoá trong configs/default.yaml khớp HAI CHIỀU với các bảng "## Tham số" của README sở hữu khoá
      (tiền tố → README ở OWNERS bên dưới), kể cả giá trị ghi trong bảng.
-  2. README mỗi module (thư mục có __init__.py dưới pipeline/) có đủ 8 mục của khung.
+  2. README mỗi module (thư mục có __init__.py dưới pipeline/) có đủ 7 mục của khung.
   3. Nội dung README (ngoài khối code): số công thức trong ngoặc tròn thuộc 1–37 (ĐC có 37 công thức);
      không còn tên hệ số fusion cũ (λ kèm chỉ số r hoặc d); số 581 chỉ xuất hiện như ví dụ hoặc "không dùng".
   4. Link tương đối trỏ tới file có thật (link `../` ra ngoài repo bị bỏ qua).
@@ -53,7 +53,7 @@ OWNERS = {
 
 REQUIRED_HEADINGS = [
     "Vai trò", "Input/Output", "Công thức", "Tham số", "Cách chạy riêng",
-    "Test vector và tiêu chí đạt", "Lỗi thường gặp", "Người phụ trách",
+    "Test vector và tiêu chí đạt", "Lỗi thường gặp",
 ]
 
 MAX_FORMULA = 37  # đề cương đánh số công thức (1)–(37)
@@ -230,7 +230,7 @@ def check_links(path):
                 resolved.relative_to(REPO)
             except ValueError:
                 continue  # trỏ ra ngoài repo (ví dụ ../PipelineFlowChart): bỏ qua
-            if not resolved.exists():
+            if not resolved.exists() and not resolved.is_relative_to(REPO / "docs" / "papers"):  # docs/papers/ không vào git: bản clone không có PDF
                 err(path, no, f"link {target!r} không trỏ tới file có thật")
 
 

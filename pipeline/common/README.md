@@ -1,7 +1,7 @@
 # pipeline/common/
 
-Mã dùng chung: cấu hình, đọc/ghi, hình học Sim(3), chỉ số chất lượng ảnh. Trạng thái (M0a): có đủ `config.py`, `io.py`,
-`schema.py`, `geometry.py`, `quality.py`, `splits.py` (M0b) và test.
+Mã dùng chung: cấu hình, đọc/ghi, hình học Sim(3), chỉ số chất lượng ảnh. Gồm `config.py`, `io.py`,
+`schema.py`, `geometry.py`, `quality.py`, `splits.py` và test.
 
 ## Vai trò
 
@@ -77,7 +77,3 @@ python -m pytest tests/test_geometry.py tests/test_io_and_config.py tests/test_q
 - Quên đảo pose `.traj` (world→camera): dùng thẳng `t` làm tâm camera thì camera nằm ngoài phòng (ĐC §10.2).
 - Nhầm số 581 với giá trị cấu hình: đó là ví dụ của đề cương đo trên 256×192 (kèm cả scene sẽ làm held-out), không dùng làm `quality.v_ref`.
 - Console Windows (cp1252) không in được tiếng Việt: script CLI tự ép UTF-8.
-
-## Người phụ trách
-
-@username1, @username2, @username3, @username4 (theo `.github/CODEOWNERS`).

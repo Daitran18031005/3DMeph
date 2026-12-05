@@ -32,3 +32,6 @@ data/sweeps/
 # Slide báo cáo: file nhị phân nặng (>5 MB), sinh lại bằng docs/slides/build_deck.py
 docs/slides/*.pptx
 docs/slides/img/
+
+# Bài báo tham khảo (PDF có bản quyền, ~270 MB): chỉ để đọc tại máy, README dẫn link arXiv/DOI
+docs/papers/

@@ -1,6 +1,6 @@
 # pipeline/vggt/
 
-Trạng thái (M1b): có `chunks.py` (chia chunk), `outputs.py` (`c_model`) và `infer.py` (chạy VGGT theo chunk, ảnh đứng chế độ `pad`,
+Gồm `chunks.py` (chia chunk), `outputs.py` (`c_model`) và `infer.py` (chạy VGGT theo chunk, ảnh đứng chế độ `pad`,
 ánh xạ pixel `original_to_vggt`/`vggt_to_original`), cùng test (phần không cần GPU dùng mô hình giả). Trọng số `facebook/VGGT-1B`
 (`model.safetensors` 5.026.367.224 B + `config.json` 62 B, cc-by-nc-4.0) nằm ngoài repo, trỏ bằng `vggt.weights_dir`; không commit.
 
@@ -61,7 +61,3 @@ python -m pipeline.run --scene arkitscenes/42444738 --from-stage vggt --to-stage
 - Nạp 40–80 ảnh thẳng vào VGGT: GPU 8 GB chỉ chịu 8–16 view mỗi lượt (ĐC §23).
 - Cài `vggt` bằng `pip install -r vggt/requirements.txt` sẽ hạ torch xuống 2.3.1; dùng `pip install -e <vggt> --no-deps`.
 - Đề cương không nêu cách nối chunk cho baseline B1; nhóm dùng chuỗi Umeyama trên ảnh gối (suy luận).
-
-## Người phụ trách
-
-@username2 (theo `.github/CODEOWNERS`).

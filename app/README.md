@@ -1,11 +1,11 @@
-# app/ — app Android quét phòng + backend GPU (M6)
+# app/ — app Android quét phòng + backend GPU
 
 Cơ chế giống các app quét 3D trên điện thoại: **quay có hướng dẫn trên máy → upload → PC có GPU dựng 3D → xem mô hình và đo hai điểm**.
-Điện thoại không chạy VGGT/COLMAP. Hợp đồng theo ĐC §19 (Hình 23–24), không dùng Redis.
+Điện thoại không chạy VGGT hay COLMAP. Hợp đồng theo ĐC §19 (Hình 23–24), không dùng Redis.
 
-- `backend_fastapi/main.py`: FastAPI, hàng đợi một job (GPU 8 GB), mỗi stage chạy `python -m pipeline.run` ở process riêng. **Trạng thái: có test với runner giả; chạy thật qua HTTP trên gói kiểm từ scene dev.**
-- `unity_app/`: project Unity 6000.5 (Android, AR Foundation 6.5 + ARCore, glTFast). Scene và cài đặt build được tạo bằng code (`Assets/Editor/BuildApp.cs`).
-  Script chạy trên máy: `Assets/Scripts/{AppMain,CaptureRecorder,ModelViewer}.cs`. **Trạng thái: [chưa kiểm chứng trên điện thoại thật].**
+- `backend_fastapi/main.py`: FastAPI, hàng đợi một job (GPU 8 GB); mỗi stage chạy `python -m pipeline.run` ở một process riêng. Có test với runner giả (`tests/test_backend_api.py`), đã chạy thật qua HTTP.
+- `unity_app/`: project Unity 6000.5 (Android, AR Foundation 6.5 + ARCore, glTFast). Scene và cài đặt build được tạo bằng code (`Assets/Editor/BuildApp.cs`). Script chạy trên máy: `Assets/Scripts/{AppMain,CaptureRecorder,ModelViewer,GlbLoader}.cs`.
+- **Đã chạy thật trên điện thoại** ngày 05/12/2026: 2 lần quay ở chế độ `ar`, máy chủ xử lý xong trong 17,0 và 18,2 phút. Kết quả nằm ở `data/scenes/app/<job_id>/`. Chưa đối chiếu với thước dây; chế độ `tape` chưa chạy trên điện thoại.
 
 ## Chạy backend (PC, env 3d_metric, từ thư mục gốc repo)
 

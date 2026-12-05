@@ -26,6 +26,7 @@ def sandbox(tmp_path):
                                       "Library", "Temp", "Build", ".utmp", "Logs", "obj", "UserSettings",
                                       "*.png", "*.jpg", "*.pptx", "*.pdf"),          # ảnh bằng chứng trong docs/ (~67 MB): check_docs không đọc   # cache Unity (app/unity_app) vài GB: từng làm đầy ổ C
     )
+    shutil.copytree(REPO / "docs" / "figures", root / "docs" / "figures", dirs_exist_ok=True)  # README gốc nhúng hình ở đây
     return root
 
 

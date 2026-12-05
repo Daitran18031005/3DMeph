@@ -1,7 +1,6 @@
 """Các biến thể được chấm (ĐC §20 Hình 26) và vị trí đầu ra của chúng.
 
 B0 COLMAP mét · B1 VGGT thuần mét (`b1.py`) · B3 fusion không gate · proposed (+ gate) · abl_quality (Ablation 1: bỏ q_*, fuse + gate) · abl_gate (Ablation 2: ép mọi điểm về mặt phẳng, không cổng; fuse chạy lại với tham số như proposed).
-Ablation 2 (ép plane không cổng) và plane metrics chuyển sang Replica (M5): không có ở đây.
 """
 
 from __future__ import annotations
