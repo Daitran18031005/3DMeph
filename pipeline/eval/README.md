@@ -1,8 +1,7 @@
 # pipeline/eval/
 
-Trạng thái (M3, nhánh `feature/m3-eval`): có `metrics.py` (hàm chỉ số, test theo số đề cương) **và stage `eval`** (`stage.py`, `lengths.py`, `b1.py`, `geometry.py`,
-`variants.py`): chấm B0, B1, B3, proposed, abl_quality (Ablation 1) trên một scene, ghi `evaluation/metrics.csv`. **Chưa có:** Ablation 2, P2Plane, PlaneRecall
-(theo PDF chuyển sang Replica, M5), bảng chéo scene (`outputs/eval_results/`), tên `endpoints_<variant>.json` do người dùng/luồng chấm tay tạo. Số liệu thật trên scene dev: `WORKING_LOG.md` mục 2 (M3).
+Gồm `metrics.py` (hàm chỉ số, test theo số đề cương), `plane_gt.py` (mặt phẳng GT của Replica từ `preseg`, P2Plane và PlaneRecall (36)) và stage `eval` (`stage.py`, `lengths.py`, `b1.py`, `b2.py`, `geometry.py`,
+`variants.py`): chấm các biến thể trên một scene, ghi `evaluation/metrics.csv`. Bảng chéo scene nằm ở `outputs/eval_results/` (do các script trong `scripts/` tổng hợp). Số liệu: README gốc, mục "Kết quả đánh giá".
 
 ## Vai trò
 
@@ -21,7 +20,10 @@ Cấu hình so sánh (ĐC Hình 26): **B0** COLMAP, **B1** VGGT, **B3** + fusion
 | `proposed` | + plane gate | `proposed/plane_refinement/refined_points.ply` | stage `gate` |
 | `abl_quality` | Ablation 1: bỏ `q_*` (fuse với `fusion.use_quality=false`, rồi gate) | `proposed/variants/abl_quality/plane_refinement/refined_points.ply` | `--variant abl_quality --from-stage fuse --to-stage gate` [Suy luận] |
 
-Ablation 2 (ép plane không cổng, `abl_gate`) không có ở đây: theo PDF chấm trên Replica (M5).
+| `abl_gate` | Ablation 2: ép mọi điểm về mặt phẳng, không cổng | `proposed/variants/abl_gate/plane_refinement/refined_points.ply` | `--variant abl_gate --from-stage fuse --to-stage gate` |
+| `refined_struct`, `refined_all` | gate với bộ dò mặt phẳng `refined` khoá trên Replica dev (`plane.locked.*`, xem [plane_gate](../plane_gate/README.md)) | `proposed/variants/<tên>/plane_refinement/refined_points.ply` | `--variant <tên> --from-stage fuse --to-stage gate` |
+
+Ablation 2 và plane metrics (P2Plane, PlaneRecall) báo trên Replica, nơi có nhãn mặt phẳng GT (ĐC §11).
 
 **Phép căn bền và ATE (09/11).** Phép căn mô hình ↔ scene là Kabsch cứng (scale 1) trên tâm camera COLMAP so với ARKit, có cắt tỉa (`eval.align.trim_k`): vài camera lệch rất xa quỹ đạo còn lại (nguồn có thể là pose ARKit: 42445022 ở 5 giây đầu có pose GT nhảy tới 6 m trong khi COLMAP và VGGT khớp nhau; hoặc SfM đặt sai) và làm hỏng phép căn nếu dùng mọi camera. Cắt tỉa lặp tới hội tụ vì một lượt chưa đủ khi camera lệch quá nhiều (42445022: ATE 15,7 cm sau một lượt, 2,7 cm sau khi hội tụ). `metrics.csv` luôn ghi cùng nhau: `n_cameras` (số camera có GT), `n_cameras_dropped` (số camera bị loại), `ate_rigid_cm` (rms trên camera giữ lại, **che bớt lỗi SfM**) và `ate_rigid_all_cm` (rms trên MỌI camera dưới cùng phép căn). `ate_sim3_cm` tính trên camera giữ lại. Đọc `ate_rigid_cm` mà không nhìn `n_cameras_dropped` thì dễ hiểu nhầm SfM tốt hơn thực tế. Số trước khi có cắt tỉa (căn trên mọi camera) nằm ở `docs/evidence/m3_eval/`.
 
@@ -122,7 +124,7 @@ Thêm `--variant B0|B1|B3|proposed|abl_quality` ở stage `eval` để chỉ ch�
 - Chamfer 2,5 (Acc 2,0, Comp 3,0); F = 0,847 (Prec 0,90, Rec 0,80); P2Plane 1,33 → 0,67 cm; ATE = 2,74 cm (sai 2, 3, 1, 4 cm);
   Δ% = 28% (6,1 → 4,4 cm); PlaneRecall 18/20 = 0,9.
 - Test stage: `tests/test_eval_lengths.py`, `test_eval_b1.py` (3 chunk tổng hợp, Sim(3) và scale biết trước), `test_eval_stage.py` (tường phẳng tổng hợp).
-- Tiêu chí đạt (M3): `metrics.csv` đủ cấu hình trên scene dev; báo cả MAE lẫn median (khác nhau khi vài phép đo lệch lớn). Luồng này chỉ có 5 cấu hình (không Ablation 2, xem Biến thể).
+- Tiêu chí đạt (M3): `metrics.csv` đủ cấu hình trên scene dev; báo cả MAE lẫn median (khác nhau khi vài phép đo lệch lớn). Plane metrics chỉ chấm được trên Replica.
 
 ## Lỗi thường gặp
 
@@ -130,8 +132,4 @@ Thêm `--variant B0|B1|B3|proposed|abl_quality` ở stage `eval` để chỉ ch�
 - Báo trung bình phẳng cho Replica: một căn hộ dễ bị đếm 6 lần, số lạc quan giả; báo theo không gian.
 - Chỉnh ngưỡng trên Replica hoặc held-out: ngưỡng khoá trên 6 scene Validation, test chạy một lần.
 - So số paper khác giao thức (ScanNet++, RGB-D, pose biết) với số của đề tài (ĐC §22.4).
-- Plane metrics trên Replica cần `preseg`/`semantic` mà dữ liệu hiện tại chưa có.
-
-## Người phụ trách
-
-@username3 (theo `.github/CODEOWNERS`).
+- Chấm plane metrics trên scene ARKit: không có nhãn mặt phẳng GT, chỉ Replica có (`preseg`).

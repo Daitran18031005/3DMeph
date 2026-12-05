@@ -63,7 +63,7 @@ def figure_rect(page, cap):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, pno, num, out in SPECS:
-        doc = pymupdf.open(ROOT / "Papers" / f"{name}.pdf")
+        doc = pymupdf.open(Path(__file__).resolve().parents[1] / "papers" / f"{name}.pdf")
         page = doc[pno - 1]
         cap = caption_rect(page, num)
         if cap is None:

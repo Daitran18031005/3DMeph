@@ -1,11 +1,11 @@
 # pipeline/export/
 
-Trạng thái (M1d + công cụ đo): có `measure.py` (đo hai điểm theo (30), có CLI; thư viện đầu mút, thước dây, so sánh cho `scripts/pick_endpoints.py`, GUI chọn điểm **chưa chạy thật**) và `mesh.py` (stage `export`: pháp tuyến PCA hướng camera, Poisson, cắt mật độ thấp, xoay hướng lên về +Y, ghi `model.glb`). Đã chạy thật trên 42444738.
+Gồm `measure.py` (đo hai điểm theo (30), có CLI; thư viện đầu mút, thước dây, so sánh cho `scripts/pick_endpoints.py`, GUI chọn điểm đã dùng thật để chấm đầu mút) và `mesh.py` (stage `export`: pháp tuyến PCA hướng camera, Poisson, cắt mật độ thấp, xoay hướng lên về +Y, ghi `model.glb`). Đã chạy thật trên 42444738.
 
 ## Vai trò
 
 Node **GLB Mesh Output** của dataflow. Biến point cloud đã làm phẳng thành mesh GLB đơn vị mét, và cung cấp công cụ đo hai
-điểm thay cho thao tác chạm trong Unity (mốc đầu chưa làm Unity, ĐC §19.1). **Phương pháp dựng mesh không có trong đề cương**:
+điểm trên PC; trên điện thoại, app Unity đo bằng thao tác chạm (ĐC §19.1, xem [app](../../app/README.md)). **Phương pháp dựng mesh không có trong đề cương**:
 Poisson (Open3D) + trimesh là quyết định của nhóm. Chỉ số hình học (34)–(35) tính trên **điểm** `P`, không tính trên mesh.
 
 ## Input/Output
@@ -79,7 +79,7 @@ python -m pipeline.export.measure --glb data/scenes/arkitscenes/42444738/propose
 Chọn đầu mút trên mô hình và so với thước dây (`scripts/pick_endpoints.py`; thư viện ở `measure.py`):
 
 ```bash
-# skip (pick mở cửa sổ Open3D, cần màn hình; GUI chưa chạy thật)
+# skip (pick mở cửa sổ Open3D, cần màn hình)
 python scripts/pick_endpoints.py pick --scene arkitscenes/42444738 --variant proposed
 ```
 ```bash
@@ -102,7 +102,3 @@ python scripts/pick_endpoints.py compare --scene arkitscenes/42444738 --gt tape
 - GLB không đúng hướng (trục lên không phải +Y): mesh nằm ngang khi xem.
 - Mesh Poisson bịa mặt ở vùng thiếu điểm: cắt theo mật độ; kết quả chấm vẫn tính trên point cloud.
 - Chấm sai số trên đoạn mốc (`used_as_anchor=1`): phải loại khỏi chỉ số test.
-
-## Người phụ trách
-
-@username3, @username4 (theo `.github/CODEOWNERS`).

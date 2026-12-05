@@ -1,6 +1,6 @@
 # pipeline/fusion/
 
-Trạng thái (M1d): có `fusion.py` (trọng số, chuẩn hóa, ghép, `w_k`; test theo ví dụ đề cương) và `stage.py` (stage `fuse`: đọc `fused.ply.vis`, chiếu điểm vào từng view,
+Gồm `fusion.py` (trọng số, chuẩn hóa, ghép, `w_k`; test theo ví dụ đề cương) và `stage.py` (stage `fuse`: đọc `fused.ply.vis`, chiếu điểm vào từng view,
 lấy mẫu bản đồ VGGT và năm tín hiệu còn lại, ghép, ghi `fused_points.ply` và `fusion_log.npz`). Đã chạy thật trên 42444738 (số đo ở `WORKING_LOG.md`).
 
 ## Vai trò
@@ -82,7 +82,3 @@ python -m pipeline.run --scene arkitscenes/42444738 --from-stage fuse --to-stage
 - Quên đổi `σ_depth` từ đv COLMAP sang mét trước khi chia cho `τ_σ = 0,20 m`.
 - Nói "bốn loại confidence": đúng là **sáu tín hiệu, ba nhóm** (model uncertainty, geometric evidence, image quality; ĐC §23).
 - Dùng `V_ref`, `G_ref` chưa đo: hàm `q_blur`, `q_texture` báo lỗi khi tham số là `null` thay vì đoán.
-
-## Người phụ trách
-
-@username3 (theo `.github/CODEOWNERS`).

@@ -1,11 +1,8 @@
 # reports/
 
-- `statistics/validation_report.csv`, `statistics/eda_stats.csv`: đầu ra của `scripts/validate_dataset.py` và `scripts/explore_dataset.py`
-  (tên thư mục trước đây gõ nhầm là `stastitic`, đã đổi thành `statistics`). EDA đo trên `lowres_wide` 256×192.
-- `figures/`: hình minh hoạ dùng lại cho chương Dataset và slide bảo vệ.
+Thống kê kiểm tra và khám phá dữ liệu ARKitScenes. Thư mục nằm trong `.gitignore`; chỉ README này được commit.
 
-**Chính sách commit chưa chốt:** thư mục `reports/` đang nằm trong `.gitignore`, nhưng README này từng nói commit CSV. Hiện các CSV **không**
-được commit; cần nhóm quyết định (ví dụ bỏ `reports/` khỏi `.gitignore` chỉ cho các CSV nhỏ).
+- `statistics/validation_report.csv`: đầu ra của `scripts/validate_dataset.py` (toàn vẹn và định dạng asset).
+- `statistics/eda_stats.csv`: đầu ra của `scripts/explore_dataset.py` (độ mờ, phơi sáng, depth, mesh; đo trên `lowres_wide` 256×192).
 
-Số liệu trong CSV được đối chiếu lại với đề cương: 9 scene có `blur_min < 10` (đề cương ghi 8); trung vị `blur_mean` của 40 scene là 581
-(số cũ, không dùng làm cấu hình, xem `configs/README.md`).
+Trong CSV, trung vị `blur_mean` của 40 scene là 581. Đây là số cũ của đề cương, **không dùng** làm cấu hình: `V_ref` đo lại trên `vga_wide` của các scene Validation (xem `configs/README.md`).

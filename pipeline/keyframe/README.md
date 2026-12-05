@@ -1,12 +1,11 @@
 # pipeline/keyframe/
 
-Trạng thái (M2): có `orientation.py` (xoay ảnh), `overlap.py` (overlap RGB: ORB + homography RANSAC, chọn keyframe theo overlap) và `extract.py` (stage `keyframe`:
+Gồm `orientation.py` (xoay ảnh), `overlap.py` (overlap RGB: ORB + homography RANSAC, chọn keyframe theo overlap) và `extract.py` (stage `keyframe`:
 ứng viên theo `keyframe.fps`, lọc `q_blur` và `q_exposure`, lọc overlap, xoay đứng, ghi tập **dày** `frames/candidates/`, `candidates.csv`, `camera.json`, `raw/source.json`).
-Từ 30/10 stage này chỉ dựng tập ứng viên dày cho SfM; 40–80 keyframe (ĐC §7) được chọn ở stage `sfm` từ các ảnh đã đăng ký (xem [colmap](../colmap/README.md)). Ngưỡng cần khoá lại trên
-6 Validation bằng `scripts/sweep_keyframe.py` với SfM mới. **Chưa có**: phát hiện vật động (đề cương không nêu cách).
+Từ 30/10 stage này chỉ dựng tập ứng viên dày cho SfM; 40–80 keyframe (ĐC §7) được chọn ở stage `sfm` từ các ảnh đã đăng ký (xem [colmap](../colmap/README.md)). Ngưỡng khoá ngày 07/11 trên
+6 Validation bằng `scripts/sweep_keyframe.py` (xem Tham số). **Không có**: phát hiện vật động (đề cương không nêu cách).
 
-Nguồn **video điện thoại** (mp4/MOV, dữ liệu tự thu, `extract_video_keyframes` + `adapters.VideoSource`): có và đã chạy test trên video tổng hợp; **[chưa kiểm chứng trên video điện thoại thật]**
-(tag rotation, timestamp VFR, tiêu cự thật). Cùng bước lọc và cùng hợp đồng đầu ra với nguồn ARKitScenes (xem "Nguồn video" bên dưới).
+Nguồn **video điện thoại** (mp4/MOV, dữ liệu tự thu, `extract_video_keyframes` + `adapters.VideoSource`): có test trên video tổng hợp và đã chạy trên các video tự quay ở `data/scenes/self_collected/` (kết quả ở `outputs/eval_results/selfcollected_variants.csv`). Cùng bước lọc và cùng hợp đồng đầu ra với nguồn ARKitScenes (xem "Nguồn video" bên dưới).
 
 ## Vai trò
 
@@ -40,7 +39,7 @@ Với dữ liệu tự thu (`--scene self_collected/<id>`), đầu vào là đú
 - **Độ phân giải và blur** [Suy luận]: `V` (3) phụ thuộc độ phân giải, `V_ref`/`G_ref` chỉ hợp lệ cho `vga_wide` 640×480 của Validation. Ảnh video được hạ về cạnh dài
   `video.long_edge` (INTER_AREA, không phóng to) rồi mới đo `V`, `q_blur`, `q_exposure`, và chính ảnh hạ này được ghi làm ứng viên (nên `q_texture` ở fusion cùng thang với `G_ref`).
   Không đo lại `V_ref` trên video điện thoại (luật dữ liệu: chỉ đo trên `vga_wide` Validation). Còn mở: thang này tương đương theo độ phân giải chứ chưa theo camera;
-  khi có video thật cần xem phân phối `q_blur` trong `candidates.csv` (nếu cả đoạn quay nét đều có `q_blur` thấp hơn nhiều so với ~0,76 của scene dev thì `V_ref` đang lệch).
+  với video thật nên xem phân phối `q_blur` trong `candidates.csv` (nếu cả đoạn quay nét đều có `q_blur` thấp hơn nhiều so với ~0,76 của scene dev thì `V_ref` đang lệch).
 - Ứng viên giữ trong RAM (~0,9 MB/khung ở 640×480; video dài hơn ~15 phút nên nén JPEG tạm).
 
 ## Công thức
@@ -74,7 +73,7 @@ Với dữ liệu tự thu (`--scene self_collected/<id>`), đầu vào là đú
 | `keyframe.exposure.q_drop` | 0.5 | ĐC §7.2 liệt kê lọc tối/cháy nhưng không có số. Khoá 07/11: ngưỡng 0,3/0,5/0,7 đều loại 0 khung trên 6 Validation, nên ngưỡng này chưa có tác dụng trên dữ liệu hiện có |
 | `keyframe.blur.q_drop` | 0.35 | **khoá 31/10 (người dùng chọn giữ 0,35)**: quét {0,2; 0,35; 0,5} trên 6 Validation với SfM mới cho đăng ký trung vị 96,4% / 95,9% / 93,7% (min 82,8 / 84,4 / 88,3%), mỗi mức một lần chạy; chênh 0,5 điểm giữa 0,2 và 0,35 nằm trong dao động. Trên scene dev loại 9/121 khung (q_blur trung vị 0,757). Ví dụ ĐC §7.3: q=0,35 giữ, q=0,005 loại; bằng chứng ở `docs/evidence/m2_sfm/` |
 
-Khối `video` (nguồn video điện thoại; mọi khoá là [Suy luận], chưa chạy trên video thật):
+Khối `video` (nguồn video điện thoại; mọi khoá là [Suy luận]):
 
 | Khoá | Giá trị | Nguồn |
 |---|---|---|
@@ -92,7 +91,7 @@ python -m pipeline.run --scene arkitscenes/42444738 --from-stage keyframe --to-s
 ```
 
 ```bash
-# skip (nguồn video: đặt đúng một video vào data/self_collected/<id>/ trước; chưa chạy trên video điện thoại thật)
+# skip (nguồn video: đặt đúng một video vào data/self_collected/<id>/ trước)
 python -m pipeline.run --scene self_collected/<id> --from-stage keyframe --to-stage keyframe
 ```
 
@@ -105,7 +104,7 @@ Dùng hàm xoay trong Python: `from pipeline.keyframe.orientation import upright
 - `tests/test_quality.py`: V=575/203/3 cho q_blur 0,99/0,35/0,005 theo ví dụ của đề cương (V_ref=581 chỉ để kiểm hàm, không dùng làm cấu hình).
 - `tests/test_keyframe_video.py` (video tổng hợp mp4v 320×240, 30 khung/giây): timestamp tăng và khớp fps, đọc đúng khung theo chỉ số, hợp đồng file đầu ra đọc lại được,
   hạ về `video.long_edge` thì intrinsics nhân đúng tỉ lệ, tag rotation 90° (tiêm bằng monkeypatch vì OpenCV không ghi được tag) cho `cw90` và `cx'=h−cy`, `video.json` ghi đè tiêu cự,
-  lỗi `E_MISSING_INPUT`/`E_TOO_FEW_KEYFRAMES`, `resolve_video_scene`. Chưa có test trên video điện thoại thật.
+  lỗi `E_MISSING_INPUT`/`E_TOO_FEW_KEYFRAMES`, `resolve_video_scene`.
 - Tiêu chí đạt (M1–M2): tập ứng viên ≥ `target_min`; sau SfM 40 ≤ N_kf ≤ 80; `rot_applied` đúng; ảnh xoay hiển thị đứng (xem tay scene Left, Up, Down).
 
 ## Lỗi thường gặp
@@ -116,8 +115,4 @@ Dùng hàm xoay trong Python: `from pipeline.keyframe.orientation import upright
   cho đúng asset đã đo.
 - Video điện thoại: dùng số `V_ref` cũ trên ảnh chưa hạ độ phân giải (4K/1080p) làm `q_blur` lệch (phương sai Laplacian đổi theo độ phân giải); stage đã hạ về `video.long_edge` trước khi đo, đừng bỏ bước này.
 - Video có tag rotation mà đọc bằng công cụ tự xoay (OpenCV mặc định): `VideoSource` tắt tự xoay để xoay và đổi intrinsics một chỗ; đừng xoay hai lần.
-- `extract_sparse_keyframe.py` ở `scripts/` là bản thô cũ (chọn khung đều, ngưỡng cố định); không dùng cho kết quả.
-
-## Người phụ trách
-
-@username1, @username2 (theo `.github/CODEOWNERS`).
+- Bản lọc thô cũ `scripts/extract_sparse_keyframe.py` (chọn khung đều, ngưỡng cố định) đã xoá ngày 06/12/2026; không dùng cho kết quả.

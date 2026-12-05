@@ -1,8 +1,8 @@
 # pipeline/colmap/
 
-Trạng thái (M1a): có `run_colmap.py` (stage `sfm`, `mvs`), `signals.py` (`e_reproj` theo quan sát, bản đồ IDW, `σ_depth`) và `depth_io.py` (đọc depth map `.bin`),
+Gồm `run_colmap.py` (stage `sfm`, `mvs`), `signals.py` (`e_reproj` theo quan sát, bản đồ IDW, `σ_depth`) và `depth_io.py` (đọc depth map `.bin`),
 đã chạy thật trên 42444738 bằng COLMAP 4.0.4 CUDA 12 (xem `WORKING_LOG.md` cho số liệu). pycolmap 3.10 đọc model do CLI ghi và công thức `e_reproj`
-khớp COLMAP (`tests/test_colmap_compat.py`). **Chưa có**: B0 mét (cần `s_m`, M1c).
+khớp COLMAP (`tests/test_colmap_compat.py`). B0 mét (`baselines/colmap/metric/fused_metric.ply`) do stage `align` ghi sau khi có `s_m`.
 
 ## Vai trò
 
@@ -90,7 +90,3 @@ python -m pipeline.run --scene arkitscenes/42444738 --from-stage sfm --to-stage 
 - Quên đổi `σ_depth` sang mét trước khi dùng `τ_σ = 0,20 m`.
 - COLMAP 4.2 (CLI) và pycolmap 3.10 (đọc): đọc xuôi đã kiểm chứng; chưa thử pycolmap ghi rồi CLI đọc, nên mọi bước
   ghi đều dùng CLI.
-
-## Người phụ trách
-
-@username1 (theo `.github/CODEOWNERS`).
