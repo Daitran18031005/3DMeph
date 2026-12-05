@@ -10,6 +10,10 @@ Các node **VGGT Inference** và **VGGT Output** của dataflow. VGGT (~1,2 tỷ
 trả camera, depth, độ tin cậy; không lặp tối ưu như COLMAP (ĐC §13). Là baseline B1 và nguồn của `c_model`.
 Mọi dự đoán nằm trong hệ camera **đầu chunk**, scale đã chuẩn hóa, **chưa phải mét**.
 
+![VGGT nối chunk 42444738](../../docs/figures/42444738_d_vggt_b1.png)
+
+*Scene 42444738: VGGT nối chunk trong hệ VGGT rồi neo mét (B1), 924.453 điểm (Hình 4.2d). Nhánh chính không dùng cách nối này mà căn từng chunk về hệ COLMAP ([alignment](../alignment/README.md)).*
+
 ## Input/Output
 
 | | Đường dẫn (trong thư mục scene) | Nội dung | Đơn vị |

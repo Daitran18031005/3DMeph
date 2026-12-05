@@ -2,6 +2,10 @@
 
 Dữ liệu thô và kết quả từng scene **không vào git**. Chỉ `splits.csv`, `splits.lock`, `rejected.csv` và README này nằm trong repo.
 
+![Ba nguồn dữ liệu và cách chia tập](../docs/figures/du_lieu_chia_tap.webp)
+
+*Ba nguồn dữ liệu, mẫu của từng nguồn, cách chia tập và nơi dùng trong báo cáo (Hình 3.2).*
+
 ## Cấu trúc
 
 | Thư mục / file | Nội dung (trạng thái trên máy phát triển, 06/12/2026) |

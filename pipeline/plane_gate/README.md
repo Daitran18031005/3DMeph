@@ -11,6 +11,14 @@ bàn, ghế, rèm, cây để nguyên (ĐC §17). Mục tiêu: giảm plane erro
 Điểm **không qua cổng vẫn nằm trong kết quả**, giữ nguyên toạ độ (ĐC Hình 20 "g = 0 giữ nguyên điểm"). Ghi chú trên sơ đồ
 dataflow ("chỉ điểm qua gate mới vào GLB") khác đề cương; mặc định theo đề cương.
 
+![Cổng bốn điều kiện](../../docs/figures/plane_gate_cong.webp)
+
+*Cổng bốn điều kiện trên scene 42444738: tỷ lệ điểm thoả từng điều kiện riêng lẻ, và 0,64% số điểm qua cả bốn được kéo nửa đường về mặt phẳng (α = 0,5) (Hình 3.5).*
+
+![Mặt phẳng RANSAC và điểm qua cổng](../../docs/figures/42444738_f_gate.webp)
+
+*Trái: mặt phẳng RANSAC (mỗi màu một mặt). Phải: điểm qua cổng tô đỏ, 0,6% (Hình 4.3f).*
+
 ## Input/Output
 
 | | Đường dẫn (trong thư mục scene) | Nội dung | Đơn vị |
