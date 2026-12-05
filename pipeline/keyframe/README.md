@@ -116,7 +116,7 @@ Dùng hàm xoay trong Python: `from pipeline.keyframe.orientation import upright
   cho đúng asset đã đo.
 - Video điện thoại: dùng số `V_ref` cũ trên ảnh chưa hạ độ phân giải (4K/1080p) làm `q_blur` lệch (phương sai Laplacian đổi theo độ phân giải); stage đã hạ về `video.long_edge` trước khi đo, đừng bỏ bước này.
 - Video có tag rotation mà đọc bằng công cụ tự xoay (OpenCV mặc định): `VideoSource` tắt tự xoay để xoay và đổi intrinsics một chỗ; đừng xoay hai lần.
-- `extract_sparse_keyframe.py` ở `scripts/` là bản thô cũ (chọn khung đều, ngưỡng cố định); không dùng cho kết quả.
+- Bản lọc thô cũ `scripts/extract_sparse_keyframe.py` (chọn khung đều, ngưỡng cố định) đã xoá ngày 06/12/2026; không dùng cho kết quả.
 
 ## Người phụ trách
 
