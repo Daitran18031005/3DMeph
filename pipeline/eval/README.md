@@ -27,6 +27,10 @@ Ablation 2 và plane metrics (P2Plane, PlaneRecall) báo trên Replica, nơi có
 
 **Phép căn bền và ATE (09/11).** Phép căn mô hình ↔ scene là Kabsch cứng (scale 1) trên tâm camera COLMAP so với ARKit, có cắt tỉa (`eval.align.trim_k`): vài camera lệch rất xa quỹ đạo còn lại (nguồn có thể là pose ARKit: 42445022 ở 5 giây đầu có pose GT nhảy tới 6 m trong khi COLMAP và VGGT khớp nhau; hoặc SfM đặt sai) và làm hỏng phép căn nếu dùng mọi camera. Cắt tỉa lặp tới hội tụ vì một lượt chưa đủ khi camera lệch quá nhiều (42445022: ATE 15,7 cm sau một lượt, 2,7 cm sau khi hội tụ). `metrics.csv` luôn ghi cùng nhau: `n_cameras` (số camera có GT), `n_cameras_dropped` (số camera bị loại), `ate_rigid_cm` (rms trên camera giữ lại, **che bớt lỗi SfM**) và `ate_rigid_all_cm` (rms trên MỌI camera dưới cùng phép căn). `ate_sim3_cm` tính trên camera giữ lại. Đọc `ate_rigid_cm` mà không nhìn `n_cameras_dropped` thì dễ hiểu nhầm SfM tốt hơn thực tế. Số trước khi có cắt tỉa (căn trên mọi camera) nằm ở `docs/evidence/m3_eval/`.
 
+![Khoảng cách tới Faro 42444738](../../docs/figures/42444738_h_faro.webp)
+
+*Khoảng cách từ mô hình scene 42444738 tới laser Faro sau căn cứng (cm, cắt ở 10): trung vị 5,5 cm, phân vị 90% 14,4 cm; vùng đỏ là phần nhìn qua cửa sổ, ngoài vùng quét (Hình 4.3h).*
+
 ## Input/Output
 
 | | Đường dẫn | Nội dung |

@@ -8,6 +8,10 @@ Node **GLB Mesh Output** của dataflow. Biến point cloud đã làm phẳng th
 điểm trên PC; trên điện thoại, app Unity đo bằng thao tác chạm (ĐC §19.1, xem [app](../../app/README.md)). **Phương pháp dựng mesh không có trong đề cương**:
 Poisson (Open3D) + trimesh là quyết định của nhóm. Chỉ số hình học (34)–(35) tính trên **điểm** `P`, không tính trên mesh.
 
+![Mesh GLB 42444738](../../docs/figures/42444738_g_mesh.png)
+
+*Mesh Poisson của scene 42444738: 308.560 tam giác, hộp bao 5,80 × 7,33 × 2,64 m (Hình 4.3g).*
+
 ## Input/Output
 
 | | Đường dẫn (trong thư mục scene) | Nội dung | Đơn vị |

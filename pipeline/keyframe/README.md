@@ -12,6 +12,14 @@ Nguồn **video điện thoại** (mp4/MOV, dữ liệu tự thu, `extract_video
 Node **Keyframes Input** của dataflow. Biến chuỗi ảnh RGB của một lượt quay thành 40–80 keyframe sạch, đã xoay đứng,
 kèm tín hiệu chất lượng theo từng view. COLMAP chạy trên **cả** keyframe; VGGT chạy theo chunk (ĐC §7).
 
+![Lọc keyframe trên 42444738](../../docs/figures/keyframe_loc.webp)
+
+*Trích và lọc keyframe trên scene 42444738: 121 khung lấy mẫu → 111 khung sau ba bộ lọc → 80 keyframe sau SfM; VGGT chạy 8 chunk, mỗi chunk tối đa 12 ảnh, gối 2 ảnh (báo cáo v14, Hình 3.4).*
+
+![Một số keyframe của 42444738](../../docs/figures/42444738_a_keyframes.webp)
+
+*Một số keyframe của scene 42444738 sau khi xoay đứng (Hình 4.2a).*
+
 ## Input/Output
 
 | | Đường dẫn (trong `data/scenes/<dataset>/<scene_id>/`) | Nội dung |

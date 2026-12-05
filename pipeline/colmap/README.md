@@ -10,6 +10,12 @@ Các node **COLMAP SfM**, **COLMAP MVS**, **SfM Output** của dataflow. Là bas
 học `e_reproj` (thưa, theo điểm feature) và `σ_depth` (dày, theo pixel) cho fusion (ĐC §14).
 **Hoàn toàn tách biệt với VGGT** (`demo_colmap.py` của VGGT chỉ là lớp tương thích dữ liệu, không phải phương pháp này).
 
+| SfM | MVS đổi mét (B0) |
+|---|---|
+| ![SfM 42444738](../../docs/figures/42444738_b_sfm.png) | ![MVS B0 42444738](../../docs/figures/42444738_c_mvs_b0.png) |
+
+*Scene 42444738: SfM đăng ký 80/80 keyframe, 9.986 điểm thưa (đỏ: tâm camera); MVS cho 803.972 điểm, đổi mét bằng mốc S06 (`L_real` = 2,4105 m, `s_m` = 0,3562 m/đơn vị) thành B0 (Hình 4.2b, c).*
+
 ## Input/Output
 
 | | Đường dẫn (trong thư mục scene) | Nội dung | Đơn vị |

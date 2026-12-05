@@ -7,6 +7,10 @@ Cơ chế giống các app quét 3D trên điện thoại: **quay có hướng d
 - `unity_app/`: project Unity 6000.5 (Android, AR Foundation 6.5 + ARCore, glTFast). Scene và cài đặt build được tạo bằng code (`Assets/Editor/BuildApp.cs`). Script chạy trên máy: `Assets/Scripts/{AppMain,CaptureRecorder,ModelViewer,GlbLoader}.cs`.
 - **Đã chạy thật trên điện thoại** ngày 05/12/2026: 2 lần quay ở chế độ `ar`, máy chủ xử lý xong trong 17,0 và 18,2 phút. Kết quả nằm ở `data/scenes/app/<job_id>/`. Chưa đối chiếu với thước dây; chế độ `tape` chưa chạy trên điện thoại.
 
+![App đo hai điểm trên mô hình tự thu](../docs/figures/app_do_tu_thu.jpg)
+
+*Ứng dụng (bản Windows, cùng mã Unity với bản Android) đo hai điểm trên bốn mô hình tự thu smi_a_4127, smi_a_4169, smi_a_4196, smi_a_4188 (Hình 5.2).*
+
 ## Chạy backend (PC, env 3d_metric, từ thư mục gốc repo)
 
 ```bash

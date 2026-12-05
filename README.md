@@ -24,6 +24,16 @@ Chín stage chạy bằng một CLI. Các stage chỉ giao tiếp qua file, vì 
 | 8 | `export` | [pipeline/export](pipeline/export/README.md) | Poisson → `model.glb` theo mét, `+Y` lên; đo hai điểm (30) | CPU |
 | 9 | `eval` | [pipeline/eval](pipeline/eval/README.md) | so với laser Faro hoặc mesh Replica: Acc, Comp, Chamfer, F-score, sai số chiều dài | CPU |
 
+**Đầu ra từng stage trên scene 42444738** (báo cáo v14, Hình 4.2–4.3):
+
+| (a) keyframe | (b) SfM, tâm camera | (c) MVS đổi mét (B0) | (d) VGGT neo mét (B1) |
+|---|---|---|---|
+| ![](docs/figures/42444738_a_keyframes.webp) | ![](docs/figures/42444738_b_sfm.png) | ![](docs/figures/42444738_c_mvs_b0.png) | ![](docs/figures/42444738_d_vggt_b1.png) |
+| **(e) trọng số fusion** | **(f) mặt phẳng, điểm qua cổng** | **(g) mesh GLB** | **(h) khoảng cách tới Faro** |
+| ![](docs/figures/42444738_e_fusion_w.png) | ![](docs/figures/42444738_f_gate.webp) | ![](docs/figures/42444738_g_mesh.png) | ![](docs/figures/42444738_h_faro.webp) |
+
+Trên scene này: 80/80 keyframe đăng ký SfM; 0,6% số điểm qua cổng; khoảng cách tới Faro trung vị 5,5 cm, phân vị 90% 14,4 cm (vùng đỏ ở (h) là phần nhìn qua cửa sổ, ngoài vùng quét).
+
 Mã dùng chung (cấu hình, I/O, hình học, chất lượng ảnh, chia tập) nằm ở [pipeline/common](pipeline/common/README.md). Bảng tổng quan các module: [pipeline/README.md](pipeline/README.md).
 
 ## 2. Kết quả đánh giá
@@ -105,6 +115,8 @@ evaluation/{metrics.csv,logs,variants}/
 
 ## 4. Dữ liệu
 
+![Ba nguồn dữ liệu và cách chia tập](docs/figures/du_lieu_chia_tap.webp)
+
 | Nguồn | Vai trò | Dùng trong báo cáo |
 |---|---|---|
 | [ARKitScenes](https://github.com/apple/ARKitScenes) (iPad, có laser Faro) | khoá tham số và held-out | 40 scene chia 29 train / 6 val / 5 held-out theo venue, seed 42; thêm 1 scene held-out bổ sung. Đánh giá 5 val và 4 held-out (các scene còn lại bị loại, lý do ghi ở WORKING_LOG) |
@@ -182,6 +194,10 @@ Các script chuẩn bị dữ liệu, chấm GT, quét tham số và phân tích
 # skip (máy chủ chạy liên tục, không kết thúc)
 python -m uvicorn app.backend_fastapi.main:app --host 0.0.0.0 --port 8000
 ```
+
+![App đo hai điểm trên bốn mô hình tự thu](docs/figures/app_do_tu_thu.jpg)
+
+*Ứng dụng (bản Windows) đo hai điểm trên bốn mô hình tự thu (báo cáo v14, Hình 5.2).*
 
 - Build APK bằng Unity 6000.5 theo lệnh ở [app/README.md](app/README.md). Kết quả là `app/unity_app/Build/Room3D.apk` (Android ≥ 8.0, máy hỗ trợ ARCore).
 - Điện thoại và PC phải cùng mạng Wi-Fi. Mở cổng 8000 trên tường lửa, rồi nhập `http://<IP LAN của PC>:8000` trong app.

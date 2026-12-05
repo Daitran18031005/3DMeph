@@ -13,6 +13,10 @@ Chỉ số: **i = view, k = điểm/correspondence**. Điểm `k` là điểm c�
 `fused.ply.vis`. `P_{i,k}` là vị trí VGGT dự đoán ở view i: chiếu `k` vào view i bằng camera COLMAP rồi lấy mẫu song tuyến
 bản đồ điểm VGGT (đã sang mét). COLMAP chỉ cho tín hiệu; nhánh VGGT mới là "người bỏ phiếu".
 
+![Trọng số fusion 42444738](../../docs/figures/42444738_e_fusion_w.png)
+
+*Điểm sau fusion trên scene 42444738, tô theo trọng số `w_k` (vàng cao, tím thấp) (Hình 4.3e).*
+
 ## Input/Output
 
 | | Đường dẫn (trong thư mục scene) | Nội dung | Đơn vị |
